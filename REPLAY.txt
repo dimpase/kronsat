@@ -1,0 +1,26 @@
+== Original cochains and exact signs ==
+full cochain {'triples': 37, 'cochains': 2607, 'paired': 1295, 'negative_paired_edges': 280, 'negative_lift_terms': 27, 'survivors': 17}
+four-index original bracket controls 64
+negative mask exits replayed 7 and first sign-flip effect 2/67
+Cayley ages 36 negative original exit {'shapes': ((2, 1), (2, 1), (2, 1)), 'from_table': (0, 1, 1, 0, 1, 0, 0, 0), 'age': 0, 'branch': 0, 'destination': ((2, 0, 0, 1, 0, 0, 0, 0), (0,)), 'value': '-247/6395'}
+Schur coefficients 778 negative original Schur path weight -4
+determinant rail rank 64 and exact prime arithmetic controls
+
+== Compiled Schur and interactive control ==
+compiled Schur coefficients 112
+public-coin original Gram ((4, -4), 'terminal zero accepted, two altered receipts refused')
+
+== Deterministic signed histories ==
+((1, 1), (1, 1), (2,)) rank 2 Gram width 13 history width 2 survives False
+((1, 1), (1, 1), (2,)) rank 2 Gram width 13 history width 2 survives True
+((2, 1), (2, 1), (2, 1)) rank 3 Gram width 39 history width 5 survives False
+((2, 1), (2, 1), (2, 1)) rank 4 Gram width 39 history width 5 survives False
+((2, 1), (2, 1), (2, 1)) rank 5 Gram width 39 history width 5 survives False
+((2, 1), (2, 1), (2, 1)) rank 4 Gram width 39 history width 5 survives False
+((2, 1), (2, 1), (2, 1)) rank 3 Gram width 39 history width 5 survives True
+((3, 1), (3, 1), (3, 1)) rank 3 Gram width 43 history width 5 survives False
+((3, 1), (3, 1), (3, 1)) rank 4 Gram width 43 history width 5 survives False
+((3, 1), (3, 1), (3, 1)) rank 5 Gram width 43 history width 5 survives False
+((3, 1), (3, 1), (3, 1)) rank 4 Gram width 43 history width 5 survives False
+((3, 1), (3, 1), (3, 1)) rank 3 Gram width 43 history width 5 survives True
+exact signed-history certificates 12

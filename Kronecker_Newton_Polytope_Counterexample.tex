@@ -1,0 +1,534 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings,xcolor}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Newt}{\operatorname{Newt}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Ind}{\operatorname{Ind}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\one}{\mathbf 1}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,showstringspaces=false,frame=single,rulecolor=\color{black!25},keepspaces=true,tabsize=4}
+\title{A Counterexample to Newton Polytope Saturation for Kronecker Products\\[4pt]\large An Explicit Degree-470 Obstruction and Exposed Cubes with Exponentially Many Holes}
+\author{Nicholas Coleman}
+\date{December 11, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We disprove the conjecture of Monical, Tokcan and Yong that the Kronecker product of two Schur functions has a saturated Newton polytope. We give explicit ordinary partitions of degree $470$ for which the product specialized to seven variables has two monomials of coefficient one whose integral midpoint has coefficient zero. The proof is an exact reduction of the maximal-first-exponent face to binary three-dimensional arrays with prescribed one-dimensional margins. A linear score forces all nonzero-score cells, while the zero-score cells form one alternating cycle with exactly two completions. The construction extends to every degree at least $470$ and to exposed lattice cubes of arbitrary dimension $r$, with precisely $2^r$ supported vertices and $3^r-2^r$ missing lattice points. The degree of the $r$-dimensional construction is at most $1332r^4$. The argument is finite and exact; an independent integer-arithmetic verification is included for reproducibility but is not required by the proof.
+\end{abstract}
+
+\section{The conjecture and the explicit counterexample}
+A partition $\lambda=(\lambda_1,\lambda_2,\ldots)$ is a finite weakly decreasing sequence of positive integers; $|\lambda|=\sum_i\lambda_i$, with absent parts interpreted as zero. We write $\lambda\vdash n$ if $|\lambda|=n$, and $\lambda'$ for the conjugate partition. Inside a partition, $a^b$ means $b$ repetitions of the part $a$. The Kronecker coefficient is
+\[
+ g(\lambda,\mu,\nu)=\dim\operatorname{Hom}_{S_n}
+ \bigl(S^\nu,S^\lambda\otimes S^\mu\bigr),\qquad \lambda,\mu,\nu\vdash n,
+\]
+where $S^\lambda$ denotes the complex Specht module of shape $\lambda$. The internal (Kronecker) product is the bilinear operation defined by
+\[
+ s_\lambda*s_\mu=\sum_{\nu\vdash n}g(\lambda,\mu,\nu)s_\nu.
+\]
+For $f\in\C[x_0,\ldots,x_d]$, put
+\[
+ \supp(f)=\{u\in\Z_{\ge0}^{d+1}:[x^u]f\ne0\},\qquad
+ \Newt(f)=\conv(\supp(f))\subseteq\R^{d+1}.
+\]
+Here $x^u=\prod_{i=0}^d x_i^{u_i}$ and $[x^u]$ denotes ordinary monomial coefficient extraction. A polynomial has a \emph{saturated Newton polytope} (SNP) if $\supp(f)=\Newt(f)\cap\Z^{d+1}$. A symmetric function has SNP if all its finite-variable specializations do.
+
+The Monical--Tokcan--Yong conjecture, restated as Conjecture 1.3 of Panova--Zhao \cite{PZ,MTY}, asserts SNP for every $s_\lambda*s_\mu$. One failed specialization disproves the universal statement.
+
+\begin{theorem}[Explicit refutation]\label{thm:main}
+Let
+\begin{align*}
+ \lambda&=(110,76,48,32,19,10,5^7,4^9,3^{15},2^{19},1^{21}),\\
+ \mu&=(76,48,32,19,10,6^8,5^9,4^{15},3^{19},2^{21},1^{33}).
+\end{align*}
+Both are partitions of $470$. Put $f=(s_\lambda*s_\mu)(x_0,x_1,\ldots,x_6)$ and define
+\begin{align*}
+ P&=(366,26,22,20,13,13,10),\\
+ Q&=(366,24,24,20,15,11,10),\\
+ W&=(366,25,23,20,14,12,10)=\tfrac12(P+Q).
+\end{align*}
+Then
+\begin{equation}\label{eq:main}
+ [x^P]f=[x^Q]f=1,\qquad [x^W]f=0.
+\end{equation}
+In particular, $W\in\Newt(f)\cap\Z^7$ but $W\notin\supp(f)$.
+\end{theorem}
+The following sections prove all three coefficients without expanding the character table of $S_{470}$ or computing individual Kronecker coefficients.
+
+\section{Exact transfer from Kronecker products to binary arrays}\label{sec:transfer}
+We use standard Frobenius characteristic and Littlewood--Richardson identities in characteristic zero \cite{Macdonald,Stanley}. The identities required for the counterexample are derived below.
+
+For $\lambda,\mu\vdash N$, let $\theta=\lambda\cap\mu$ be the intersection of their Young diagrams: $\theta_i=\min(\lambda_i,\mu_i)$. The skew Schur function $s_{\lambda/\eta}$ is zero unless $\eta\subseteq\lambda$; otherwise it is the generating function of semistandard tableaux of the skew diagram, with weakly increasing rows and strictly increasing columns.
+
+\begin{lemma}[Maximal first exponent]\label{lem:first}
+Let $Y=(x_1,\ldots,x_d)$ and $0\le m\le N$. Then
+\begin{equation}\label{eq:first}
+ [x_0^m](s_\lambda*s_\mu)(x_0,Y)
+ =\sum_{\eta\vdash m}(s_{\lambda/\eta}*s_{\mu/\eta})(Y).
+\end{equation}
+In particular, with $M=|\lambda\cap\mu|$,
+\begin{align}
+ [x_0^m](s_\lambda*s_\mu)(x_0,Y)&=0 &&(m>M),\label{eq:vanish-first}\\
+ [x_0^M](s_\lambda*s_\mu)(x_0,Y)&=(s_{\lambda/\theta}*s_{\mu/\theta})(Y).\label{eq:top}
+\end{align}
+\end{lemma}
+\begin{proof}
+For a complex $S_N$-module $V$, the Frobenius characteristic is
+\[
+ \ch V=\sum_{\rho\vdash N}\frac{\chi_V(\rho)}{z_\rho}p_\rho,
+ \qquad z_\rho=\prod_{j\ge1}j^{m_j(\rho)}m_j(\rho)!,
+\]
+where $m_j(\rho)$ is the multiplicity of part $j$ and $p_\rho$ is the product of the corresponding power sums. Since $p_j(X+Y)=p_j(X)+p_j(Y)$, separating the cycles between two alphabets shows that restriction to $S_m\times S_{N-m}$ corresponds to the bidegree $(m,N-m)$ part of the coproduct: the separated cycle profiles $\alpha,\beta$ have denominator $z_\alpha z_\beta$. Specializing the first alphabet to one variable kills all degree-$m$ Schur functions other than $s_{(m)}(x_0)=x_0^m$. Consequently
+\[
+ [x_0^m](\ch V)(x_0,Y)
+ =\ch\bigl((\Res^{S_N}_{S_m\times S_{N-m}}V)^{S_m}\bigr)(Y),
+\]
+where the invariant space is regarded as an $S_{N-m}$-module.
+
+Apply this to $V=S^\lambda\otimes S^\mu$. The Littlewood--Richardson restriction rule gives
+\[
+ \Res S^\lambda\cong\bigoplus_{\eta\vdash m} S^\eta\boxtimes V_{\lambda/\eta},
+ \qquad \ch V_{\lambda/\eta}=s_{\lambda/\eta}.
+\]
+This is the usual coproduct identity $s_\lambda(X+Y)=\sum_\eta s_\eta(X)s_{\lambda/\eta}(Y)$, with the appropriate bidegree. The same formula holds for $\mu$. The diagonal $S_m$-invariants of $S^\eta\otimes S^\kappa$ have dimension $\delta_{\eta,\kappa}$ by self-duality of Specht modules and Schur's lemma. Thus the invariant space is the direct sum of $V_{\lambda/\eta}\otimes V_{\mu/\eta}$ over equal $\eta$. Tensor product of representations corresponds to internal product under $\ch$, proving \eqref{eq:first}. A nonzero summand requires $\eta\subseteq\lambda\cap\mu$. Hence $m\le M$, and at equality $\eta=\theta$ is the sole possible shape. This proves \eqref{eq:vanish-first} and \eqref{eq:top}.
+\end{proof}
+
+For nonnegative integer vectors $\alpha=(\alpha_1,\ldots,\alpha_a)$ and $\beta=(\beta_1,\ldots,\beta_b)$ of common sum $R$, set $h_\alpha=\prod_i h_{\alpha_i}$ and $e_\beta=\prod_j e_{\beta_j}$, where $h_m$ and $e_m$ are complete homogeneous and elementary symmetric functions ($h_0=e_0=1$).
+
+\begin{lemma}[Binary-array coefficient formula]\label{lem:binary}
+For $\gamma=(\gamma_1,\ldots,\gamma_d)\in\Z_{\ge0}^d$ of sum $R$,
+\begin{equation}\label{eq:binary}
+ [Y^\gamma](h_\alpha*e_\beta)(Y)=
+ \#\left\{T\in\{0,1\}^{a\times b\times d}:\begin{array}{ll}
+ \sum_{j,k}T_{ijk}=\alpha_i&\text{for all }i,\\
+ \sum_{i,k}T_{ijk}=\beta_j&\text{for all }j,\\
+ \sum_{i,j}T_{ijk}=\gamma_k&\text{for all }k
+ \end{array}\right\}.
+\end{equation}
+All indices are labeled. Every admissible array contributes exactly one to the ordinary monomial coefficient.
+\end{lemma}
+\begin{proof}
+Take ordered set partitions of a common $R$-element set into blocks of sizes $\alpha_i$ and $\beta_j$. Let $H=\prod_i S_{\alpha_i}$ and $K=\prod_j S_{\beta_j}$ denote their stabilizers in $S_R$. The trivial and sign characters of $S_m$ correspond under $\ch$ to $h_m=s_{(m)}$ and $e_m=s_{(1^m)}$, respectively. Induction from a Young subgroup corresponds to ordinary multiplication. Thus $h_\alpha$ and $e_\beta$ are the characteristics of $\Ind_H^{S_R}\one$ and $\Ind_K^{S_R}\sgn_K$, where $\sgn_K$ is the product of the signs on the $K$-blocks.
+
+Under the diagonal action, pairs of ordered block decompositions have orbits indexed by their intersection-size matrices $D=(D_{ij})$, with nonnegative integer entries, row sums $\alpha_i$, and column sums $\beta_j$. Every such matrix is realized by subdividing the underlying set into labeled intersection blocks; two pairs with equal intersection sizes are related by a permutation. The stabilizer of a pair is $\prod_{i,j}S_{D_{ij}}$. On its one-dimensional fiber in the tensor product of the two induced modules, the character is the product of the signs on these intersection blocks (equivalently, the restriction of the global sign). The direct sum of the orbit modules therefore gives the double-coset identity
+\begin{equation}\label{eq:doublecoset}
+ h_\alpha*e_\beta=\sum_{D}\prod_{i,j}e_{D_{ij}}.
+\end{equation}
+Upon specialization to $d$ variables, each $e_{D_{ij}}(Y)$ sums the squarefree monomials indexed by subsets of $\{1,\ldots,d\}$ of size $D_{ij}$. Choosing such a subset for each ordered pair $(i,j)$ is exactly choosing the occupied cells $T_{ijk}=1$ for that pair. The $k$th exponent is $\sum_{i,j}T_{ijk}$; the other two margins are the row and column sums of $D$. Moreover $D$ is uniquely recovered from $T$ by $D_{ij}=\sum_kT_{ijk}$. There are no factorial or multiplicity factors. This proves \eqref{eq:binary}.
+\end{proof}
+
+\begin{lemma}[Realization by ordinary straight partitions]\label{lem:frame}
+Suppose $\alpha,\beta$ are weakly decreasing positive integer vectors of length $a$ and common sum $R$. Put
+\[
+ A_i=\sum_{j=i}^a\alpha_j,\quad B_i=\sum_{j=i}^a\beta_j,\qquad A_{a+1}=B_{a+1}=0.
+\]
+Write $B'=(B_1,\ldots,B_a)'$ and $B_0'=(B_2,\ldots,B_a,0)'$, dropping zero parts. Define
+\begin{align*}
+ \lambda&=(a+A_1,\ldots,a+A_a,B_0'),\\
+ \mu&=(a+A_2,\ldots,a+A_{a+1},B'),\\
+ \theta&=(a+A_2,\ldots,a+A_{a+1},B_0').
+\end{align*}
+Concatenation with a partition at the end means concatenation with its full row list. These are ordinary partitions, $\theta=\lambda\cap\mu$, $|\lambda|=|\mu|=M+R$, and
+\begin{equation}\label{eq:M}
+ M=|\theta|=a^2+\sum_{i=1}^a(i-1)(\alpha_i+\beta_i).
+\end{equation}
+Moreover,
+\begin{equation}\label{eq:frame}
+ [x_0^M](s_\lambda*s_\mu)(x_0,Y)=(h_\alpha*e_\beta)(Y),
+\end{equation}
+and no monomial of the product has first exponent larger than $M$.
+\end{lemma}
+\begin{proof}
+The first $a$ rows of all three shapes have lengths at least $a$. The lower shapes $B'$ and $B_0'$ have largest part at most $a$, so the concatenations are partitions. Their componentwise minimum is exactly $\theta$. In row $i\le a$, $\lambda/\theta$ consists of the horizontal interval from column $a+A_{i+1}+1$ through $a+A_i$, of length $\alpha_i$. These intervals are pairwise disjoint in their column coordinates and there are no other skew cells. Hence the independent weak row conditions give $s_{\lambda/\theta}=\prod_i h_{\alpha_i}$.
+
+The skew shape $\mu/\theta$ lies below the first $a$ rows. In its $j$th column, the lower rows from relative positions $B_{j+1}+1$ through $B_j$ form a vertical interval of length $\beta_j$. These intervals are pairwise disjoint in their row coordinates and there are no other skew cells. The independent strict column conditions give $s_{\mu/\theta}=\prod_j e_{\beta_j}$. Both skew shapes have size $R$. Finally,
+\[
+ |\theta|=a^2+\sum_{i=1}^a A_{i+1}+\sum_{i=1}^a B_{i+1},
+\]
+which is \eqref{eq:M} by reversing the summation order. Lemma~\ref{lem:first} proves \eqref{eq:frame} and the upper bound on the first exponent.
+\end{proof}
+The combination of Lemmas~\ref{lem:binary} and \ref{lem:frame} identifies the actual ordinary monomial coefficients on the indicated first-exponent face. It does not merely give a relaxation or necessary condition for support.
+
+\section{A complete finite certificate in a six-by-six-by-six box}\label{sec:base}
+In this section, physical indices are $i,j,k\in\{0,1,2,3,4,5\}$. Assign each cell the integer score
+\begin{equation}\label{eq:score}
+ w_{ijk}=a_i+b_j+c_k,
+ \quad\begin{array}{rl}
+ a=&(0,-9,-5,-12,-14,-16),\\
+ b=&(0,10,2,-5,-4,3),\\
+ c=&(4,10,13,5,6,12).
+ \end{array}
+\end{equation}
+Let $P_+,Z_0,P_-$ be the sets of positive, zero and negative score cells. For a fractional array $0\le T_{ijk}\le1$ with margins $u,v,z$ in physical order, its score satisfies
+\begin{equation}\label{eq:score-margin}
+ L(T):=\sum_{i,j,k}w_{ijk}T_{ijk}=a\cdot u+b\cdot v+c\cdot z.
+\end{equation}
+The score over the entire fractional cube is bounded by
+\begin{equation}\label{eq:maxscore}
+ L(T)\le L_{\max}:=\sum_{(i,j,k)\in P_+}w_{ijk}.
+\end{equation}
+Equality holds if and only if all positive-score cells are occupied ($T_{ijk}=1$) and all negative-score cells are empty ($T_{ijk}=0$), since
+\[
+ L_{\max}-L(T)=\sum_{P_+}w_{ijk}(1-T_{ijk})+\sum_{P_-}(-w_{ijk})T_{ijk}
+\]
+is a sum of nonnegative terms. This applies to fractional as well as binary arrays.
+
+\subsection{The forced background and zero cycle}
+For transparency, the number of strictly positive cells among the six $k$-values for each pair $(i,j)$ in physical order is the matrix
+\[
+ (\#\{k:w_{ijk}>0\})_{i,j=0}^5=
+ \begin{pmatrix}
+ 6&6&6&4&5&6\\
+ 3&6&3&0&0&3\\
+ 4&6&6&2&3&6\\
+ 1&6&2&0&0&3\\
+ 0&5&1&0&0&2\\
+ 0&3&0&0&0&0
+ \end{pmatrix}.
+\]
+The first two margins of the forced positive background are its row and column sums. Counting for each $k$ directly in \eqref{eq:score} gives the third margin:
+\begin{align*}
+ u^+&=(33,15,27,12,8,3),\\
+ v^+&=(14,32,18,6,8,20),\\
+ z^+&=(9,19,24,11,13,22).
+\end{align*}
+There are $98$ positive cells and $L_{\max}=715$. The complete zero-score inventory comprises twelve cells, grouped into two sets of six:
+\[
+\begin{array}{c@{\qquad}c}
+ \toprule
+ C_0&C_1\\\midrule
+ (0,3,3)&(0,4,0)\\
+ (1,4,2)&(1,5,4)\\
+ (2,0,3)&(2,3,1)\\
+ (3,2,1)&(3,0,5)\\
+ (4,1,0)&(4,2,5)\\
+ (5,5,2)&(5,1,4)\\\bottomrule
+\end{array}
+\]
+Each listed cell has score zero by substitution. For exhaustiveness, $c_k=-(a_i+b_j)$ has at most one solution for each pair $(i,j)$ since the six entries of $c$ are distinct. In fact the matrix below gives all zero-cell $k$-indices, with a dash for absence:
+\[
+ \begin{pmatrix}
+ -&-&-&3&0&-\\
+ -&-&-&-&2&4\\
+ 3&-&-&1&-&-\\
+ 5&-&1&-&-&-\\
+ -&0&5&-&-&-\\
+ -&4&-&-&-&2
+ \end{pmatrix}.
+\]
+The remaining $216-98-12=106$ cells have strictly negative score.
+
+Let $T^{(0)}$ and $T^{(1)}$ be the indicators of $P_+\cup C_0$ and $P_+\cup C_1$. Each of $C_0,C_1$ contains every first-axis and every second-axis label exactly once. Both arrays have mass $R=104$ and common first and second margins
+\begin{align}\label{eq:u-v}
+ u&=u^++(1,1,1,1,1,1)=(34,16,28,13,9,4),\notag\\
+ v&=v^++(1,1,1,1,1,1)=(15,33,19,7,9,21).
+\end{align}
+The third margins in physical order are
+\begin{equation}\label{eq:physical}
+ z^{(0)}=(10,20,26,13,13,22),\quad
+ z^{(1)}=(10,20,24,11,15,24).
+\end{equation}
+These are obtained by adding the third-axis counts of $C_0,C_1$ to $z^+$. Both arrays attain score $715$; indeed $a\cdot u=-630$, $b\cdot v=360$, and $c\cdot z^{(0)}=c\cdot z^{(1)}=985$.
+
+\begin{lemma}[Exactly two maximizing binary completions]\label{lem:cycle}
+The only binary arrays with first two margins $u,v$ of \eqref{eq:u-v} and score $715$ are $T^{(0)}$ and $T^{(1)}$.
+\end{lemma}
+\begin{proof}
+Equality in \eqref{eq:maxscore} forces all positive and negative cells. Removing the positive background leaves the requirement of exactly one occupied zero cell at each first-axis and second-axis label. Project the twelve zero cells to a bipartite graph with left vertices $L_i$ and right vertices $R_j$. Its full edge set is the single cycle
+\[
+ L_0,R_4,L_1,R_5,L_5,R_1,L_4,R_2,L_3,R_0,L_2,R_3,L_0.
+\]
+All twelve edges are distinct; their $k$ labels are uniquely specified by the zero-cell inventory. The residual equations are exactly the perfect-matching equations of this even cycle. Choosing either edge incident to $L_0$ forces alternating occupancy around the entire cycle. Thus the only two matchings are its two alternating edge sets, precisely $C_0,C_1$. Both are valid, and there is no third completion.
+\end{proof}
+
+\subsection{Sorting the axes and excluding the midpoint}
+Reorder the three axes by the permutations
+\[
+ (0,2,1,3,4,5),\quad (1,5,2,0,4,3),\quad (2,5,1,4,3,0),
+\]
+respectively, carrying each cell's score along with its labels. This is a bijection on labeled arrays, hence preserves all counts. The first two margins become the partitions
+\begin{equation}\label{eq:alphabeta}
+ \alpha=(34,28,16,13,9,4),\qquad\beta=(33,21,19,15,9,7).
+\end{equation}
+The endpoint third margins and their midpoint become
+\begin{align}\label{eq:small-pq}
+ p&=(26,22,20,13,13,10),\notag\\
+ q&=(24,24,20,15,11,10),\notag\\
+ w&=(25,23,20,14,12,10)=\tfrac12(p+q).
+\end{align}
+All three are weakly decreasing and sum to $104$. The third-axis score vector in this ordering is $(13,12,10,6,5,4)$.
+
+\begin{proposition}[Exact counts $1,1,0$]\label{prop:counts}
+There is exactly one binary array for each of $(\alpha,\beta,p)$ and $(\alpha,\beta,q)$ and none for $(\alpha,\beta,w)$.
+\end{proposition}
+\begin{proof}
+The two endpoint arrays exist. By \eqref{eq:score-margin}, every array with either endpoint's margins has score $715$. The midpoint margins also yield score $715$ by linearity, and are realized in the fractional cube by $\tfrac12(T^{(0)}+T^{(1)})$. Thus a binary array realizing any of the three margin triples must, after undoing the reordering, be one of the two completions of Lemma~\ref{lem:cycle}. Their third margins are distinct and equal to the two endpoints, never the midpoint. The exact counts are consequently $1,1,0$.
+\end{proof}
+
+\section{Proof of the main theorem and padding}
+Use Lemma~\ref{lem:frame} with $a=6$, the partitions \eqref{eq:alphabeta}, and $R=104$. Their suffix sums are
+\begin{align*}
+ A&=(104,70,42,26,13,4),& A_0&=(70,42,26,13,4,0),\\
+ B&=(104,71,50,31,16,7),& B_0&=(71,50,31,16,7,0).
+\end{align*}
+The conjugates are
+\[
+ B_0'=(5^7,4^9,3^{15},2^{19},1^{21}),\qquad
+ B'=(6^7,5^9,4^{15},3^{19},2^{21},1^{33}).
+\]
+The common intersection is
+\[
+ \theta=(76,48,32,19,10,6,5^7,4^9,3^{15},2^{19},1^{21}).
+\]
+The upper six rows of $\theta$ sum to $191$ and the lower rows to $175$, giving $M=366$. Since each skew shape has $104$ cells, $N=470$. The two partitions constructed in Lemma~\ref{lem:frame} are exactly those in Theorem~\ref{thm:main}; the final upper part $6$ of $\mu$ combines with the $6^7$ of $B'$ to give $6^8$.
+
+By Lemmas~\ref{lem:frame} and \ref{lem:binary}, for every $\gamma\in\Z_{\ge0}^6$ of sum $104$,
+\begin{equation}\label{eq:actual}
+\begin{split}
+ &[x_0^{366}Y^\gamma](s_\lambda*s_\mu)(x_0,Y)\\
+ &\qquad=\#\{T\in\{0,1\}^{6\times6\times6}:\operatorname{margins}(T)=(\alpha,\beta,\gamma)\}.
+\end{split}
+\end{equation}
+Proposition~\ref{prop:counts} applied to \eqref{eq:actual} yields the three coefficients in \eqref{eq:main}. Since $P,Q$ lie in the support, their entire segment lies in the Newton polytope. The integral midpoint $W$ is absent from the support. This proves Theorem~\ref{thm:main}. \qed
+
+\begin{corollary}[Every degree at least $470$]\label{cor:pad}
+For every integer $N\ge470$ there are partitions of $N$ whose Kronecker product in seven variables fails SNP. Increase the first part of both partitions in Theorem~\ref{thm:main} by $N-470$.
+\end{corollary}
+\begin{proof}
+Put $t=N-470$. Increasing both first rows by $t$ increases the first row of their intersection by $t$. The first horizontal interval of $\lambda/\theta$ is translated to the right by $t$, and still shares no column with the other intervals. The skew diagram $\mu/\theta$ is unchanged. The two skew functions therefore remain $h_\alpha,e_\beta$. Lemma~\ref{lem:first} gives the same coefficient identity with $M=366+t$. The two endpoints and absent midpoint translate by $(t,0,\ldots,0)$, preserving the obstruction.
+\end{proof}
+
+\section{Exposed lattice cubes with exponentially many holes}\label{sec:cubes}
+The alternating cycle can be repeated independently on a single exposed face of an ordinary Kronecker product, rather than in a product of unrelated examples.
+
+\begin{theorem}[Exposed cubes]\label{thm:cubes}
+For every positive integer $r$ there are explicitly constructible ordinary partitions $\lambda_r,\mu_r$ of common degree $N_r\le1332r^4$ such that the Newton polytope of
+\[
+ (s_{\lambda_r}*s_{\mu_r})(x_0,x_1,\ldots,x_{6r})
+\]
+has an exposed face lattice-affinely equivalent to $[0,2]^r$. Its support on that face consists exactly of its $2^r$ vertices, each having monomial coefficient one. All other $3^r-2^r$ lattice points on the face are holes. The case $r=1$ gives Theorem~\ref{thm:main}. Simultaneous first-row padding preserves the face up to translation at every degree $N\ge N_r$.
+\end{theorem}
+\begin{proof}
+\textit{Step 1: independent zero-score blocks.}
+On each axis use $r$ blocks of six physical labels. A cell is indexed by $((I,i),(J,j),(K,k))$ with $0\le I,J,K<r$ and $0\le i,j,k<6$. Use the vectors from \eqref{eq:score} to set
+\begin{align*}
+ a^{(r)}_{I,i}&=64I+a_i,& b^{(r)}_{J,j}&=64(r+1)J+b_j,\\
+ c^{(r)}_{K,k}&=-64(r+2)K+c_k.
+\end{align*}
+The additive cell score is
+\begin{equation}\label{eq:block-score}
+ w^{(r)}=64\bigl((I-K)+(r+1)(J-K)\bigr)+w_{ijk}.
+\end{equation}
+The local scores satisfy $-17\le w_{ijk}\le23$, so $|w_{ijk}|<64$. Since $|I-K|\le r-1$, the coarse integer in parentheses vanishes exactly when $I=J=K$. If $J>K$ it is positive, if $J<K$ it is negative, and if $J=K$ its sign is that of $I-K$. Thus each mixed block of $216$ cells is wholly positive or wholly negative, and each diagonal block is an exact copy of the base score cube.
+
+Fill all strictly positive cells and leave strictly negative cells empty. Prescribe the first two margins in physical order by adding one to the positive-background margin at each of their $6r$ labels. For any binary array with these margins attaining the maximal total score $\sum_{w^{(r)}>0}w^{(r)}$, the equality argument of \eqref{eq:maxscore} forces this background. Only the twelve zero-score cells in each diagonal block remain free. The residual equations require one occupied zero cell at each first-axis and second-axis label. Lemma~\ref{lem:cycle} applies independently to every block. Exactly $2^r$ maximizing arrays remain, indexed by one bit per block, and every bit string gives one array.
+
+\textit{Step 2: mass and third margins.}
+Exactly $(r^3-r)/2$ mixed block triples are positive: reversal of the three block indices sends the nonzero coarse integer to its negative, and $r$ triples are diagonal. Each positive mixed block contributes $216$ occupied cells; each diagonal block contributes $98+6=104$. Thus the common total mass is
+\begin{equation}\label{eq:R}
+ R_r=216\frac{r^3-r}{2}+104r=108r^3-4r.
+\end{equation}
+For a fixed third-axis block $K$ and local coordinate $k$, there are $r(r-1-K)$ positive mixed pairs $(I,J)$ with $J>K$ and a further $r-1-K$ with $J=K$ and $I>K$. Each contributes $36$ cells to that third label. The common mixed-block background in every third coordinate of block $K$ is therefore
+\begin{equation}\label{eq:background}
+ b_K=36(r+1)(r-1-K).
+\end{equation}
+Keep third blocks in increasing order of $K$ and in each block order local labels as $(2,5,1,4,3,0)$. The two possible margins there are $b_K\one_6+p$ and $b_K\one_6+q$, where $p,q$ are as in \eqref{eq:small-pq} and $\one_6=(1,1,1,1,1,1)$. Both are decreasing within the block; the successive background decrement $36(r+1)$ exceeds the spread of the local entries, so each possible third margin is also decreasing across blocks. This fixes one common order on the third axis for all choices.
+
+Sort the first two prescribed margins decreasingly, breaking ties by physical label order, carrying their scores and cell labels along. The resulting partitions $\alpha^{(r)},\beta^{(r)}$ have length $6r$ and size $R_r$. This relabeling is a bijection on arrays.
+
+\textit{Step 3: realization as one exposed face.}
+Apply Lemma~\ref{lem:frame} with $a=6r$ and $\alpha^{(r)},\beta^{(r)}$ to obtain $\lambda_r,\mu_r$ and $M_r$. Their degree $N_r=M_r+R_r$ satisfies
+\begin{align*}
+ M_r&\le36r^2+2(6r-1)R_r,\\
+ N_r&\le36r^2+(12r-1)(108r^3-4r)\le1332r^4.
+\end{align*}
+The last inequality follows from $36r^2\le36r^4$, $12r-1\le12r$, and $R_r\le108r^3$ for $r\ge1$.
+
+Lemmas~\ref{lem:first} and \ref{lem:binary} identify the face of the Newton polytope at maximum first exponent $M_r$ with the convex hull of the exponent vectors $(M_r,\gamma)$ from binary arrays having the prescribed first two margins. The face is nonempty by Step 1. Each support point on it has coefficient equal to the number of arrays with its third margin. Maximize on this face the linear form on the remaining coordinates given by the permuted third-axis score vector $c^{(r)}$. Because the first two margins are fixed, maximizing this form is precisely maximizing the total cell score in \eqref{eq:block-score}. The upper bound is attained by the arrays in Step 1. Consequently the only supported points on the resulting face are the $2^r$ third margins of Step 2 with first coordinate $M_r$. They are pairwise distinct because changing one bit changes one block and no other. Each has exactly one realizing array, hence coefficient one.
+
+This is an exposed face of the full polytope: let $D$ be the range (maximum minus minimum) of the third-axis linear form on its finite support. Adding $C x_0$ to the form on exponent coordinates, with $C>D$, gives priority to the first exponent since its values are integers. More explicitly the exposing functional on exponent vectors is $(u_0,u_1,\ldots,u_{6r})\mapsto C u_0+\sum_{k=1}^{6r}c_k^{\mathrm{ord}}u_k$, where $c^{\mathrm{ord}}$ denotes the reordered third-axis weights. This functional exposes precisely the specified subface.
+
+\textit{Step 4: the full affine lattice.}
+Let $v_0$ be the exponent vector with every block choosing $p$, including the backgrounds and first coordinate $M_r$. The difference of the two local margins is
+\[
+ q-p=(-2,2,0,2,-2,0)=2d_0,\qquad d_0=(-1,1,0,1,-1,0).
+\]
+Let $d_K\in\Z^{6r+1}$ have this local direction in block $K$ and zero entries everywhere else, including the first coordinate. The supported points on the exposed face are exactly
+\[
+ v_0+2\sum_{K=0}^{r-1}\varepsilon_K d_K,\qquad \varepsilon_K\in\{0,1\}.
+\]
+The $d_K$ have disjoint supports and are linearly independent; the convex hull is the image of $[0,2]^r$ under
+\[
+ \Phi(t)=v_0+\sum_{K=0}^{r-1}t_K d_K.
+\]
+Each $d_K$ has a coordinate equal to $1$ or $-1$ where every other direction is zero. Hence $\Phi(t)$ is integral if and only if every $t_K$ is an integer. This proves that $\Phi$ identifies the full affine lattice of the face, not a sublattice, with $\Z^r$. The lattice points of the face are exactly the images of $\{0,1,2\}^r$, numbering $3^r$. Precisely the images of $\{0,2\}^r$ are supported, numbering $2^r$; the other $3^r-2^r$ points are absent by Step 3.
+
+At $r=1$ the sorted margins and the resulting ordinary shapes are those of the base case. Simultaneous first-row padding preserves both skew Schur functions by the argument of Corollary~\ref{cor:pad}, increasing only the maximum first exponent. The exposed face is translated in this coordinate and all its lattice and support counts are preserved.
+\end{proof}
+
+\begin{corollary}[Exponential growth of the number of holes]
+For every sufficiently large degree $N$ there are Kronecker products with at least $\exp(\Omega(N^{1/4}))$ holes in a single exposed face.
+\end{corollary}
+\begin{proof}
+For $N\ge1332$ take $r=\lfloor(N/1332)^{1/4}\rfloor\ge1$. Theorem~\ref{thm:cubes} gives a product in $6r+1$ variables of degree $N_r\le N$; pad both first rows to degree $N$. Its face has $3^r-2^r$ holes, exponential in $r$ and thus $\exp(\Omega(N^{1/4}))$ as $N\to\infty$.
+\end{proof}
+For example, the exact construction for $r=10$ has $R_{10}=107960$, $M_{10}=5302140$, and $N_{10}=5410100$. The exposed face has $59049$ lattice points, precisely $1024$ of which are supported, leaving $58025$ holes.
+
+\section{Scope of the result}
+The conjecture being refuted is saturation of the \emph{monomial} support of a finite-variable specialization of the Kronecker product. It is not the different conjecture asserting saturation of positivity of individual Kronecker coefficients under stretching. All shapes here are ordinary straight partitions, all coefficients are in characteristic zero, and the three monomial coefficients of the base example are determined exactly. Neither numerical rank nor a conjectural cancellation rule nor any assumption about $\mathrm P$ versus $\mathrm{NP}$ is needed. The degree-$470$ counterexample alone resolves the universal SNP conjecture in the negative direction; the additional theorems quantify its failure. No minimal-degree assertion is made.
+
+\appendix
+\section{Independent exact arithmetic verification}\label{app:check}
+The following Python 3 program uses only the standard library. It reconstructs the score inventory, exhausts all $2^{12}=4096$ residual assignments, verifies the counts $1,1,0$, and reconstructs the straight partitions. It checks the independent zero blocks and actual degree for $r=1,2,3,4,10$. The mathematical proof above gives the all-$r$ result; the replay checks the concrete arithmetic rather than serving as an extrapolation or relying on a Kronecker oracle.
+\begin{lstlisting}
+# REPLAY-BEGIN
+from itertools import product
+from collections import Counter
+
+A = (0,-9,-5,-12,-14,-16)
+B = (0,10,2,-5,-4,3)
+C = (4,10,13,5,6,12)
+order = (2,5,1,4,3,0)
+p = (26,22,20,13,13,10)
+q = (24,24,20,15,11,10)
+w = (25,23,20,14,12,10)
+
+def margins(cells, d):
+    m = [[0]*d for _ in range(3)]
+    for i,j,k in cells:
+        m[0][i] += 1
+        m[1][j] += 1
+        m[2][k] += 1
+    return tuple(tuple(x) for x in m)
+
+def suffix(x):
+    return tuple(sum(x[i:]) for i in range(len(x)))
+
+def conjugate(x):
+    return tuple(sum(y >= j for y in x)
+                 for j in range(1,max(x,default=0)+1))
+
+def frame(u,v):
+    u = tuple(sorted(u,reverse=True))
+    v = tuple(sorted(v,reverse=True))
+    d = len(u)
+    a,b = suffix(u),suffix(v)
+    a0,b0 = a[1:]+(0,), b[1:]+(0,)
+    lam = tuple(d+x for x in a)+conjugate(b0)
+    mu = tuple(d+x for x in a0)+conjugate(b)
+    z = max(len(lam),len(mu))
+    theta = tuple(min(x,y) for x,y in zip(
+        lam+(0,)*(z-len(lam)),mu+(0,)*(z-len(mu))))
+    assert all(x>=y for x,y in zip(lam,lam[1:]))
+    assert all(x>=y for x,y in zip(mu,mu[1:]))
+    assert sum(lam)==sum(mu)==sum(theta)+sum(u)
+    return lam,mu,sum(theta)
+
+cells = list(product(range(6),repeat=3))
+def score(t):
+    i,j,k = t
+    return A[i]+B[j]+C[k]
+positive = [t for t in cells if score(t)>0]
+zero = [t for t in cells if score(t)==0]
+negative = [t for t in cells if score(t)<0]
+assert (len(positive),len(zero),len(negative))==(98,12,106)
+assert sum(map(score,positive))==715
+u0,v0,z0 = margins(positive,6)
+assert u0==(33,15,27,12,8,3)
+assert v0==(14,32,18,6,8,20)
+assert z0==(9,19,24,11,13,22)
+u = tuple(x+1 for x in u0)
+v = tuple(x+1 for x in v0)
+counts = Counter()
+for bits in product((0,1),repeat=len(zero)):
+    chosen = positive+[t for t,b in zip(zero,bits) if b]
+    a,b,c = margins(chosen,6)
+    if a==u and b==v:
+        counts[tuple(c[k] for k in order)] += 1
+assert counts==Counter({p:1,q:1})
+assert counts[w]==0
+assert all(x+y==2*z for x,y,z in zip(p,q,w))
+assert tuple(sorted(u,reverse=True))==(34,28,16,13,9,4)
+assert tuple(sorted(v,reverse=True))==(33,21,19,15,9,7)
+lam,mu,M = frame(u,v)
+assert lam==(110,76,48,32,19,10)+(5,)*7+(4,)*9+\
+    (3,)*15+(2,)*19+(1,)*21
+assert mu==(76,48,32,19,10)+(6,)*8+(5,)*9+\
+    (4,)*15+(3,)*19+(2,)*21+(1,)*33
+assert M==366 and sum(lam)==sum(mu)==470
+print('base: 4096 residual assignments; counts 1,1,0; N=470')
+
+for r in (1,2,3,4,10):
+    d = 6*r
+    pos,zeros = [],[]
+    for i,j,k in product(range(d),repeat=3):
+        I,ii = divmod(i,6)
+        J,jj = divmod(j,6)
+        K,kk = divmod(k,6)
+        s = 64*(I+(r+1)*J-(r+2)*K)+A[ii]+B[jj]+C[kk]
+        if s>0: pos.append((i,j,k))
+        elif s==0: zeros.append((i,j,k))
+    assert len(zeros)==12*r
+    assert all(i//6==j//6==k//6 for i,j,k in zeros)
+    up,vp,zp = margins(pos,d)
+    u = tuple(x+1 for x in up)
+    v = tuple(x+1 for x in vp)
+    R = sum(u)
+    assert R==sum(v)==108*r**3-4*r
+    for K in range(r):
+        local = [(i%6,j%6,k%6) for i,j,k in zeros if i//6==K]
+        bg = 36*(r+1)*(r-1-K)
+        assert tuple(zp[6*K+k]-bg for k in range(6))==z0
+        local_counts = Counter()
+        for bits in product((0,1),repeat=len(local)):
+            selected = [t for t,b in zip(local,bits) if b]
+            a,b,c = margins(selected,6)
+            if a==b==(1,)*6:
+                local_counts[tuple(z0[k]+c[k] for k in order)] += 1
+        assert local_counts==Counter({p:1,q:1})
+    lam,mu,M = frame(u,v)
+    N = M+R
+    assert N<=1332*r**4
+    if r==10: assert (R,M,N)==(107960,5302140,5410100)
+    print(r,R,M,N,2**r,3**r-2**r)
+# REPLAY-END
+\end{lstlisting}
+The exact summary of the reproduced values is
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$r$ & $R_r$ & $M_r$ & $N_r$ & Supported & Holes\\\midrule
+1 & 104 & 366 & 470 & 2 & 1\\
+2 & 856 & 7884 & 8740 & 4 & 5\\
+3 & 2904 & 41346 & 44250 & 8 & 19\\
+4 & 6896 & 132504 & 139400 & 16 & 65\\
+10 & 107960 & 5302140 & 5410100 & 1024 & 58025\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Provenance.} This standalone manuscript consolidates the private results previously recorded in \emph{Young Outright Closures}, Section 7, row 31 (degree-$470$ example), and \emph{Positive Young Branching Matchings and Exact Returns}, section ``An exposed cube with exponentially many Newton holes'' (archived as \texttt{Young\_Open\_Targets\_Supplement (1).tex}). The finite-variable coefficient transfer, straight-shape construction, exact lattice argument, and replay are included so that the earlier manuscripts are not prerequisites for checking the proof. This paper addresses item 9 of the December 11 Kronecker research scoreboard.
+
+\begin{thebibliography}{9}
+\bibitem{MTY} C.~Monical, N.~Tokcan, and A.~Yong, \emph{Newton polytopes in algebraic combinatorics}, Selecta Mathematica (N.S.) 25 (2019), article 66. \url{https://doi.org/10.1007/s00029-019-0513-8}.
+\bibitem{PZ} G.~Panova and C.~Zhao, \emph{The Newton polytope of the Kronecker product}, Conjecture 1.3, arXiv:2311.10276v2 (2025). \url{https://arxiv.org/abs/2311.10276}.
+\bibitem{Macdonald} I.~G.~Macdonald, \emph{Symmetric Functions and Hall Polynomials}, second edition, Oxford University Press, 1995, Chapter I.
+\bibitem{Stanley} R.~P.~Stanley, \emph{Enumerative Combinatorics, Volume 2}, Cambridge University Press, 1999, Chapter 7.
+\end{thebibliography}
+\end{document}

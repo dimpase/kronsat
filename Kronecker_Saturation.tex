@@ -1,0 +1,867 @@
+% head
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,top=1in,bottom=1in,headheight=14pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage{tikz,fancyhdr}
+\usepackage{csquotes}
+\usepackage[
+  backend=biber,
+  style=numeric,
+  sorting=nyt,
+  giveninits=true,
+  maxbibnames=99,
+  maxcitenames=3,
+  mincitenames=1
+]{biblatex}
+\addbibresource{Kronecker_Saturation.bib}
+\setlength{\bibitemsep}{7pt}
+\DeclareDelimFormat[textcite]{namelabeldelim}{\addnbspace}
+\DeclareDelimFormat{finalnamedelim}{\addspace\bibstring{and}\space}
+\DeclareFieldFormat[article]{eid}{Art.\addnbspace#1}
+\DeclareFieldFormat{doi}{\mbox{\href{https://doi.org/#1}{\nolinkurl{#1}}}}
+\AtBeginBibliography{\raggedright}
+\definecolor{ink}{HTML}{153F55}
+\definecolor{accent}{HTML}{00675E}
+\definecolor{hole}{HTML}{9A3F17}
+\usepackage[colorlinks,linkcolor=ink,citecolor=accent,urlcolor=accent]{hyperref}
+\hypersetup{pdftitle={A counterexample to Newton polytope saturation for Kronecker products},
+ pdfauthor={Nicholas Coleman and Dmitrii V. Pasechnik},pdfkeywords={Kronecker product, Schur functions, saturated Newton polytope, discrete tomography}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\scshape Coleman and Pasechnik}
+\fancyhead[R]{\small\itshape Newton polytopes of Kronecker products}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{10pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Newt}{\operatorname{Newt}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ini}{\operatorname{in}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\shP}{\mathsf{\#P}}
+\newcommand{\KM}{\textsc{KronMonomial}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\startpage}{\par\newpage}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Newton polytopes\\[3pt]
+for Kronecker products are not saturated \par}
+\vspace{11pt}
+{\large Nicholas Coleman \qquad Dima Pasechnik\par}
+\end{center}
+\vspace{3pt}
+\begin{abstract}
+We disprove the conjecture of Monical, Tokcan and Yong on saturation of Newton polytopes of Kronecker products of Schur functions. In degree \(72\) and four variables, two \(3\times3\) permanents give an exposed parallelogram whose integral center is missing. In degree \(n\), one face can have \(\exp(\Theta(\sqrt n))\) holes up to permutation, or \(4^n/n^{O(1)}\) holes in \(n\) labeled variables. We also construct exposed lattice cubes supported only at their vertices. Deciding monomial occurrence is \(\NP\)-complete, and computing a monomial coefficient is \(\shP\)-complete.
+\end{abstract}
+
+% intro
+\section{The counterexample}\label{sec:intro}
+\noindent\textbf{Polynomials and their support.}
+For \(Y=(y_1,\ldots,y_d)\) and \(f\in\mathbb Q[Y]\), write
+\[
+ f=\sum_{\gamma\in\Z_{\ge0}^d}c_\gamma Y^\gamma,\qquad
+ Y^\gamma=\prod_{i=1}^d y_i^{\gamma_i},\qquad [Y^\gamma]f=c_\gamma .
+\]
+Its \emph{support} and \emph{Newton polytope} are
+\[
+ \supp(f)=\{\gamma\in\Z_{\ge0}^d:c_\gamma\ne0\},\qquad
+ \Newt(f)=\conv(\supp(f))\subseteq\R^d.
+\]
+We put \(\Newt(0)=\varnothing\). A \emph{hole} is a point of \(\Newt(f)\cap\Z^d\) outside \(\supp(f)\). We say \(f\) has a \emph{saturated Newton polytope} (SNP) if there are no holes.
+
+\paragraph{Specialization.}
+We work in the graded ring \(\Lambda_{\mathbb Q}=\mathbb Q[p_1,p_2,\ldots]\) of symmetric functions, where \(p_j=\sum_{i\ge1}x_i^j\) is the power sum of degree \(j\). The specialization to \(d\) variables is the ring homomorphism
+\[
+ \pi_d:\Lambda_{\mathbb Q}\longrightarrow\mathbb Q[Y]^{S_d},\qquad
+ G\longmapsto G(Y):=G(y_1,\ldots,y_d,0,0,\ldots).
+\]
+Here \(S_d\) permutes the variables, and \(\pi_d(p_j)=\sum_{i=1}^d y_i^j\). We say that \(G\) has SNP if \(\pi_d(G)\) has SNP for every \(d\ge1\).
+
+\paragraph{Schur polynomials.}
+For a partition \(\nu\vdash n\) of size \(|\nu|=n\), the Young diagram has \(\ell(\nu)\) left-justified rows of lengths \(\nu_1\ge\nu_2\ge\cdots>0\) from top to bottom. The conjugate \(\nu'\) lists the column lengths. We pad partitions with zeros as needed.
+
+The Schur functions \(s_\nu\), \(\nu\vdash n\), form a basis of the degree-\(n\) component \(\Lambda_{\mathbb Q}^n\). If \(\ell(\nu)>d\), then \(s_\nu(Y)=0\). Otherwise, put \(\delta_d=(d-1,d-2,\ldots,0)\). The \emph{bialternant formula} is
+\begin{equation}\label{eq:bialt}
+ s_\nu(Y)=\frac{a_{\nu+\delta_d}(Y)}{a_{\delta_d}(Y)},\qquad
+ a_\kappa(Y)=\det\bigl(y_i^{\kappa_j}\bigr)_{1\le i,j\le d}.
+\end{equation}
+Both determinants are \emph{alternants}. Swapping two variables exchanges two rows and reverses the sign of each determinant. The denominator is the Vandermonde determinant \(\prod_{i<j}(y_i-y_j)\). Each factor divides the numerator, which vanishes when \(y_i=y_j\). Hence the quotient is a symmetric polynomial in \(\Z[Y]\). See~\parencite[Ch.~I, (3.1)--(3.3), pp.~40--41]{Mac} and~\parencite[Thm.~7.15.1, pp.~334--335]{Sta}.
+
+\startpage
+\noindent\textbf{The internal product.}
+For \(\nu\vdash n\), let \(S^\nu\) be the complex irreducible representation of \(S_n\) indexed by \(\nu\), also called the \emph{Specht module} of shape \(\nu\). The Kronecker coefficient \(g(\lambda,\mu,\nu)\) is the multiplicity of \(S^\nu\) in \(S^\lambda\otimes S^\mu\), with the same permutation acting on both factors. The Kronecker or internal product on \(\Lambda_{\mathbb Q}^n\) is defined by bilinear extension of
+\[
+ s_\lambda*s_\mu=\sum_{\nu\vdash n}g(\lambda,\mu,\nu)s_\nu,\qquad
+ g(\lambda,\mu,\nu)=
+ \dim_{\mathbb C}\operatorname{Hom}_{S_n}(S^\nu,S^\lambda\otimes S^\mu).
+\]
+See~\parencite[Ch.~I, \S7, esp.~(7.10)]{Mac}. \textcite[Ex.~2.34]{MTY} conjectured that \(s_\lambda*s_\mu\) has SNP for every pair of partitions of the same size. \textcite[Conj.~1.3, Thms.~1.4--1.5]{PZ} proved several cases.
+
+\paragraph{The polynomial in four variables.}
+Take the partitions of \(72\)
+
+% statement
+\[
+ \lambda=(17,15,13,11,9,7),\qquad
+ \mu=(6^5,5^4,4^2,3^2,2^2,1^4),
+\]
+where superscripts denote repetitions. With \(Y=(y_1,y_2,y_3,y_4)\) define the homogeneous symmetric polynomial
+\begin{equation}\label{eq:f4}
+ f=\pi_4(s_\lambda*s_\mu)
+   =\sum_{\substack{\nu\vdash72\\\ell(\nu)\le4}}
+        g(\lambda,\mu,\nu)\,s_\nu(Y)
+   \ \in\ \Z[y_1,y_2,y_3,y_4]^{S_4}.
+\end{equation}
+The order of operations is essential. Since \(\ell(\lambda)=6\) and \(\ell(\mu)=19\), both \(\pi_4(s_\lambda)\) and \(\pi_4(s_\mu)\) vanish. We take the internal product in \(\Lambda_{\mathbb Q}^{72}\) first. Specialization then restricts the \emph{output} shapes \(\nu\) to at most four rows.
+
+\paragraph{Weights and faces.}
+A vector \(\omega\in\R^d\) assigns the weight \(\omega\cdot\gamma=\sum_i\omega_i\gamma_i\) to \(Y^\gamma\). For a nonzero polynomial \(P\in\mathbb Q[Y]\), write
+\[
+ M_\omega(P)=\max_{\gamma\in\supp(P)}\omega\cdot\gamma,\qquad
+ \ini_\omega P=\sum_{\substack{\gamma\in\supp(P)\\\omega\cdot\gamma=M_\omega(P)}}([Y^\gamma]P)\,Y^\gamma .
+\]
+The Newton polytope of this \emph{initial form} is the \emph{face exposed by \(\omega\)}, the set of maximizers of \(\omega\cdot x\) on \(\Newt(P)\). Indeed, a convex combination can attain the maximum only if each point used with positive coefficient attains it.
+
+\begin{theorem}\label{thm:main}
+For \(f\) as in~\eqref{eq:f4} and \(\omega=(-2,-4,-8,-10)\), we have \(M_\omega(f)=-276\) and
+\begin{equation}\label{eq:main}
+ \ini_\omega f=H(Y):=y_1^{32}y_2^{25}y_3^7y_4^2
+       (y_2y_4^2+y_3^3)(y_1^2y_3+y_2^3).
+\end{equation}
+In particular, for \(p=(32,29,7,4)\), \(q=(34,25,11,2)\) and \(w=(p+q)/2=(33,27,9,3)\),
+\[
+ [Y^p]f=[Y^q]f=1,\qquad [Y^w]f=0.
+\]
+Thus \(w\) is a hole in \(\Newt(f)\).
+\end{theorem}
+
+
+\noindent
+\begin{minipage}[c]{.49\linewidth}
+\centering
+\begin{tikzpicture}[x=1.31cm,y=.91cm,font=\footnotesize]
+\fill[accent!7] (0,1)--(1,0)--(0,-1)--(-1,0)--cycle;
+\draw[ink,thick] (0,1)--(1,0)--(0,-1)--(-1,0)--cycle;
+\draw[black!50,densely dashed] (0,1)--(0,-1) (-1,0)--(1,0);
+\foreach \a/\b in {0/1,1/0,0/-1,-1/0}{\fill[ink] (\a,\b) circle(2.3pt);}
+\draw[hole,line width=1.15pt,fill=white] (0,0) circle(3.05pt);
+\node[above right,inner sep=2pt,hole] at (0,0) {$w$};
+\node[above] at (0,1) {$q$};
+\node[below] at (0,-1) {$p$};
+\node[left,inner sep=3pt] at (-1,0) {$(32,28,10,2)$};
+\node[right,inner sep=3pt] at (1,0) {$(34,26,8,4)$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}
+\small
+The four vertices have weight \(-276\). Each contributes one monomial to~\eqref{eq:main}. The open circle marks the missing midpoint. Section~\ref{sec:proof} gives the lattice coordinates.
+\end{minipage}
+
+% kostka
+\startpage
+\noindent\textbf{Why a monomial coefficient is needed.}
+For a weak composition \(\gamma\) of \(n\), that is, a list of \(d\) nonnegative integers of sum \(n\), we have
+\begin{equation}\label{eq:kostka}
+ [Y^\gamma]\pi_d(s_\lambda*s_\mu)=\sum_{\nu\vdash n}
+ g(\lambda,\mu,\nu)K_{\nu,\gamma},\qquad K_{\nu,\gamma}=[Y^\gamma]s_\nu(Y).
+\end{equation}
+The \emph{Kostka number} \(K_{\nu,\gamma}\) counts semistandard tableaux of shape \(\nu\) and content \(\gamma\). These are fillings of the diagram of \(\nu\) with \(\gamma_i\) copies of \(i\), weakly increasing along rows and strictly increasing down columns~\parencite[Ch.~I, (5.12)--(5.13), p.~73]{Mac}. Hence all summands are nonnegative. Even when \(\gamma\) is a partition, the vanishing of \(g(\lambda,\mu,\gamma)\) alone does not exclude \(Y^\gamma\). Other shapes \(\nu\) may contribute. For example, \(S^{(2)}\) is the trivial representation of \(S_2\), so \(s_{(2)}*s_{(2)}=s_{(2)}\). Its coefficient of \(s_{(1,1)}\) is zero, yet \(y_1y_2\) occurs in \(s_{(2)}(y_1,y_2)=y_1^2+y_1y_2+y_2^2\).
+
+Write \(\gamma^\downarrow\) for the decreasing rearrangement of \(\gamma\). The \emph{dominance criterion} is
+\begin{equation}\label{eq:dominance}
+ K_{\nu,\gamma}>0\quad\Longleftrightarrow\quad
+ \sum_{i=1}^j\nu_i\ge\sum_{i=1}^j\gamma^\downarrow_i\quad\text{for all }j.
+\end{equation}
+When these inequalities hold, we say that \(\nu\) \emph{dominates} \(\gamma^\downarrow\). Indeed, symmetry allows us to sort the content, and column strictness forces entries \(1,\ldots,j\) into the first \(j\) rows. For the converse and the equality \(K_{\nu,\nu}=1\), see~\parencite[Ch.~I, (6.4)--(6.5), p.~101, and \S7, Ex.~9(b), p.~119]{Mac}.
+
+% arrays
+\section{Extracting an exposed face}\label{sec:face}
+\noindent\textbf{Binary arrays and their margins.}
+Let \(a,b,d\) be positive integers. A binary array
+\(T=(t_{ijk})\in\{0,1\}^{a\times b\times d}\) selects a set of cells, with \(t_{ijk}=1\) precisely when \((i,j,k)\) is selected. Its \emph{one-dimensional margins} are the vectors \(\alpha(T),\beta(T),\gamma(T)\) with coordinates
+\[
+ \alpha_i(T)=\sum_{j,k}t_{ijk},\qquad
+ \beta_j(T)=\sum_{i,k}t_{ijk},\qquad
+ \gamma_k(T)=\sum_{i,j}t_{ijk}.
+\]
+Each coordinate counts the ones in a slice. Each margin sums to the total number of ones.
+
+For \(U=(u_1,\ldots,u_a)\), \(V=(v_1,\ldots,v_b)\) and \(Y=(y_1,\ldots,y_d)\), we have in \(\Z[U,V,Y]\)
+\begin{equation}\label{eq:arrays}
+ F(U,V,Y):=\prod_{i=1}^a\prod_{j=1}^b\prod_{k=1}^d(1+u_i v_j y_k)
+ =\sum_{T\in\{0,1\}^{a\times b\times d}} U^{\alpha(T)}V^{\beta(T)}Y^{\gamma(T)}.
+\end{equation}
+Indeed, choose \(1\) from the factor indexed by \((i,j,k)\) when \(t_{ijk}=0\), and \(u_i v_j y_k\) when \(t_{ijk}=1\). This gives a bijection between arrays and choices of terms. The exponents of \(u_i\), \(v_j\) and \(y_k\) are precisely \(\alpha_i(T)\), \(\beta_j(T)\) and \(\gamma_k(T)\).
+
+Extracting \(U^\alpha V^\beta\) fixes the first two margins and records the third as a monomial in \(Y\),
+\begin{equation}\label{eq:margins}
+ [U^\alpha V^\beta]F(U,V,Y)
+ =\sum_{\substack{T:\ \alpha(T)=\alpha\\ \beta(T)=\beta}}Y^{\gamma(T)}.
+\end{equation}
+Thus \([U^\alpha V^\beta Y^\gamma]F\) counts all arrays with the three prescribed margins \(\alpha,\beta,\gamma\).
+
+% determinant
+\startpage
+\noindent\textbf{Extracting a Schur coefficient.}
+To relate~\eqref{eq:arrays} to the internal product we need the coefficients of \(s_\alpha(U)s_\beta(V)\) in \(F\). Put \(\delta=\delta_a=(a-1,\ldots,0)\) and divide the Vandermonde determinant by \(U^\delta\),
+\[
+ \Delta(U):=U^{-\delta}a_\delta(U)
+   =U^{-\delta}\prod_{i<j}(u_i-u_j)
+   =\prod_{i<j}(1-u_j/u_i).
+\]
+Negative powers of the \(u_i\) are allowed here. For \(\ell(\rho)\le a\), multiplying the bialternant formula~\eqref{eq:bialt} by \(\Delta(U)\) cancels its denominator and gives
+\begin{equation}\label{eq:alt}
+ \Delta(U)s_\rho(U)
+ =U^{-\delta}a_{\rho+\delta}(U)
+ =\sum_{\tau\in S_a}\sgn(\tau)\,U^{\tau(\rho+\delta)-\delta}.
+\end{equation}
+The last equality is the determinant expansion. Here \(\tau\) permutes coordinates and \(\sgn(\tau)\) is its sign. If the exponent equals a partition \(\alpha\), then
+\(\tau(\rho+\delta)=\alpha+\delta\).
+Both \(\rho+\delta\) and \(\alpha+\delta\) decrease strictly, so \(\tau\) must be the identity. Its sign is \(+1\). Consequently,
+\begin{equation}\label{eq:pick}
+ [U^\alpha]\Delta(U)s_\rho(U)
+  =\begin{cases}1&\rho=\alpha,\\0&\rho\ne\alpha.\end{cases}
+\end{equation}
+For example, for \(\rho=(2)\) and \(U=(u_1,u_2)\), the two determinants give
+\[
+ s_{(2)}(U)=\frac{u_1^3-u_2^3}{u_1-u_2},\qquad
+ (1-u_2/u_1)s_{(2)}(U)=u_1^2-u_1^{-1}u_2^3 .
+\]
+Only the first exponent vector on the right is a partition. By linearity~\eqref{eq:pick} extracts the coefficient of \(s_\alpha(U)\) from any symmetric polynomial in \(U\), even if its coefficients involve further variables.
+
+\paragraph{Cauchy identities and products of variables.}
+For lists \(X=(x_i)\) and \(Z=(z_j)\), let \(XZ\) denote the list of all products \(x_i z_j\). Thus \(p_r(XZ)=p_r(X)p_r(Z)\). We will also write \((X,Z)\) for the concatenation of the lists. These operations have different effects on Schur functions.
+
+The ordinary Cauchy identity and the \emph{dual Cauchy identity} are, respectively,
+\begin{align}
+ \prod_{i,j}(1-x_i z_j)^{-1}&=\sum_\rho s_\rho(X)s_\rho(Z),\label{eq:ordinary}\\
+ \prod_{i,j}(1+x_i z_j)&=\sum_\rho s_\rho(X)s_{\rho'}(Z).\label{eq:dual}
+\end{align}
+The first holds as a formal power series, degree by degree. Applying the involution \(s_\rho\mapsto s_{\rho'}\) (the ring automorphism that conjugates each Schur index) in the second symmetric-function factor \emph{before} specializing to finite lists gives the second identity~\parencite[Ch.~I, (4.3) and (4.3\('\)), pp.~63--65]{Mac}. In particular, the factor \(1+x_i z_j\) in~\eqref{eq:dual} represents a binary choice. The dual sum is finite since the numbers of rows and columns of \(\rho\) are bounded by the lengths of \(X\) and \(Z\), respectively.
+
+Finally, for \(\tau\vdash n\), the Schur expansion on the list of products is
+\begin{equation}\label{eq:prod}
+ s_\tau(XZ)
+  =\sum_{\sigma,\nu\vdash n}g(\tau,\sigma,\nu)s_\sigma(X)s_\nu(Z)
+  =\sum_{\sigma\vdash n}s_\sigma(X)(s_\tau*s_\sigma)(Z).
+\end{equation}
+The first equality is~\parencite[Ch.~I, (7.9)]{Mac}. The second collects the terms for each \(\sigma\) by the definition of the internal product~\parencite[Ch.~I, (7.10)--(7.11), pp.~115--116]{Mac}. In particular the coefficient of \(s_\sigma(X)\) in \(s_\tau(XZ)\) is \((s_\tau*s_\sigma)(Z)\) whenever \(X\) has at least \(\ell(\sigma)\) variables.
+
+\startpage
+\begin{lemma}\label{lem:extract}
+Let \(\alpha,\beta\) be partitions of the same size with at most \(a,b\) parts, respectively. Define \(\Delta(V)\) as for \(U\), with \(b\) variables. Then
+\begin{equation}\label{eq:extract}
+ (s_\alpha*s_{\beta'})(Y)
+   =[U^\alpha V^\beta]\Delta(U)\Delta(V)F(U,V,Y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take \(X=U\) and \(Z=VY=(v_jy_k)_{j,k}\) in~\eqref{eq:dual}. Expanding the second Schur factor by~\eqref{eq:prod} gives
+\[
+ \begin{aligned}
+ F&=\prod_{i,j,k}(1+u_i v_j y_k)=\sum_\rho s_\rho(U)s_{\rho'}(VY)\\
+  &=\sum_{|\rho|=|\sigma|}s_\rho(U)s_\sigma(V)(s_{\rho'}*s_\sigma)(Y).
+ \end{aligned}
+\]
+This expansion also appears in~\parencite[Ch.~I, \S7, Ex.~10(b), p.~120]{Mac}. The sums are finite since \(s_\rho(U)s_{\rho'}(VY)=0\) unless \(\ell(\rho)\le a\) and \(\rho_1\le bd\).
+
+Apply~\eqref{eq:pick} first in \(U\) and then in \(V\). The surviving factor is \((s_{\alpha'}*s_\beta)(Y)\). Conjugating a partition tensors its Specht module with the one-dimensional sign representation~\parencite[Ch.~I, \S7, Ex.~2, p.~117]{Mac}. Hence
+\[
+ S^{\alpha'}\otimes S^\beta
+ \cong S^\alpha\otimes\sgn\otimes S^\beta
+ \cong S^\alpha\otimes S^{\beta'}.
+\]
+The two modules have the same irreducible multiplicities, which proves~\eqref{eq:extract}.
+\end{proof}
+
+The extraction takes place in the Laurent polynomial ring
+\(\Z[Y][u_1^{\pm1},\ldots,u_a^{\pm1},v_1^{\pm1},\ldots,v_b^{\pm1}]\).
+After the extraction only the \(y_k\) remain. The factors \(\Delta(U)\) and \(\Delta(V)\) introduce signs. Our next step identifies the terms for which no cancellation is possible.
+
+% weights
+\medskip\noindent\textbf{Which arrays contribute on the face?}
+The key observation is that the weight of an array is the sum of the weights of its selected cells. Before fixing any margins, we can therefore maximize separately at each cell.
+
+Give \(u_i,v_j,y_k\) weights \(A_i,B_j,\omega_k\), respectively, and set \(s_{ijk}=A_i+B_j+\omega_k\). The weight of the monomial contributed by \(T\) in~\eqref{eq:arrays} is
+\[
+ A\cdot\alpha(T)+B\cdot\beta(T)+\omega\cdot\gamma(T)
+ =\sum_{i,j,k}s_{ijk}t_{ijk}.
+\]
+Call a cell positive, negative or zero according to the sign of \(s_{ijk}\). Write \(P,Z\) for the positive and zero cells, respectively. The unconstrained maximum weight is \(L=\sum_{(i,j,k)\in P}s_{ijk}\). An array attains \(L\) exactly when
+\begin{equation}\label{eq:forced}
+ t_{ijk}=
+ \begin{cases}
+  1 & \text{if }s_{ijk}>0,\\
+  0 & \text{if }s_{ijk}<0,\\
+  0\text{ or }1 & \text{if }s_{ijk}=0.
+ \end{cases}
+\end{equation}
+Write \(T^+\) for the indicator array of \(P\), with margins \(u^+,v^+,z^+\). The terms of weight \(L\) in \(F\) sum to
+\begin{equation}\label{eq:topF}
+ F_{\max}=U^{u^+}V^{v^+}Y^{z^+}
+               \prod_{(i,j,k)\in Z}(1+u_i v_j y_k).
+\end{equation}
+
+\startpage
+\begin{lemma}\label{lem:top}
+Suppose \(A,B\) are strictly decreasing and \(\alpha,\beta\) are as in Lemma~\ref{lem:extract}. The terms of \((s_\alpha*s_{\beta'})(Y)\) have \(\omega\)-weight at most \(L-A\cdot\alpha-B\cdot\beta\). Their sum at equality is
+\begin{equation}\label{eq:slice}
+ [U^\alpha V^\beta]F_{\max}
+ =\sum_{\substack{T\ \mathrm{satisfies}\ \eqref{eq:forced}\\
+                    \alpha(T)=\alpha,\ \beta(T)=\beta}} Y^{\gamma(T)}.
+\end{equation}
+If this polynomial is nonzero it equals \(\ini_\omega\bigl(\pi_d(s_\alpha*s_{\beta'})\bigr)\).
+\end{lemma}
+\begin{proof}
+For \(i<j\), the weight of \(u_j/u_i\) is \(A_j-A_i<0\), and similarly for \(v_j/v_i\). Thus only the constant term of \(\Delta(U)\Delta(V)\) contributes at weight \(L\) in~\eqref{eq:extract}. Extracting \(U^\alpha V^\beta\) subtracts the fixed weight \(A\cdot\alpha+B\cdot\beta\). Now apply~\eqref{eq:margins} to the arrays satisfying~\eqref{eq:forced}.
+\end{proof}
+
+
+If no array obeys both the prescribed margins and~\eqref{eq:forced}, the sum at the bound is zero. Lemma~\ref{lem:top} then makes no assertion about lower weights, where cancellation may occur. This distinction matters in Section~\ref{sec:complexity}.
+
+\paragraph{Related descriptions of the arrays.}
+View a selected triple as an edge joining one vertex from each of three disjoint sets of sizes \(a,b,d\). The three margins are the vertex degrees, that is, the numbers of incident edges. The rule~\eqref{eq:forced} is the weight argument for these degree sequences in \textcite[Lemma~2.1 and Prop.~3.1]{Liu}.
+
+Now suppose \(A,B,\omega\) decrease strictly and \(T\) satisfies~\eqref{eq:forced}. Decreasing any one index of a selected triple makes its weight strictly positive. Thus every such smaller triple must also be selected. A set closed under these decreases is called a \emph{pyramid} in~\parencite[p.~15, before Def.~2.5, and Cor.~2.7]{IMW}. The proof of Lemma~\ref{lem:top} requires strict decrease only for \(A\) and \(B\).
+
+\paragraph{How a permanent arises.}
+Suppose \(a=b\), the \(\omega_k\) are distinct, and the prescribed margins are
+\(\alpha=u^++\one,\ \beta=v^++\one\), where \(\one\) denotes a vector of ones. Each row and each column needs exactly one more selected cell. At a given position \((i,j)\) there is at most one \(k\) with \(s_{ijk}=0\).
+
+Form a bipartite graph with one vertex for each row and one for each column. Join row \(i\) to column \(j\) by an edge labeled \(y_k\) when \(s_{ijk}=0\). The choices left in~\eqref{eq:slice} are precisely the \emph{perfect matchings}, sets of edges meeting every vertex exactly once. Put \(M_{ij}=y_k\) on an edge and \(M_{ij}=0\) otherwise. Then
+\[
+ [U^\alpha V^\beta]F_{\max}=Y^{z^+}\per M,\qquad
+ \per M:=\sum_{\pi\in S_a}\prod_{i=1}^a M_{i,\pi(i)} .
+\]
+The \emph{permanent} sums the matching monomials with no signs. For disjoint components the choices are independent, so their generating polynomials multiply. An even cycle has just two perfect matchings. Choosing either edge at one vertex forces every subsequent choice to alternate around the cycle.
+
+% example
+\startpage
+\section{Two permanents in degree 72}\label{sec:proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We seek \(6\times6\times4\) binary arrays with first two margins \(\alpha=\lambda\) and \(\beta=\mu'=(19,15,13,11,9,5)\). Each such array has \(72\) ones. Take
+\[
+ A=(5,4,3,2,1,0),\quad B=(7,5,4,3,2,0),\quad \omega=(-2,-4,-8,-10).
+\]
+The matrices below give \(A_i+B_j\) and \(D_{ij}=\sum_k t^+_{ijk}\), respectively. Thus \(D_{ij}\) counts the thresholds \(2,4,8,10\) strictly below \(A_i+B_j\).
+\[
+ \begin{pmatrix}
+ 12&10&9&8&7&5\\11&9&8&7&6&4\\10&8&7&6&5&3\\
+ 9&7&6&5&4&2\\8&6&5&4&3&1\\7&5&4&3&2&0
+ \end{pmatrix}
+ \qquad
+ D=\begin{pmatrix}
+ 4&3&3&2&2&2\\4&3&2&2&2&1\\3&2&2&2&2&1\\
+ 3&2&2&2&1&0\\2&2&2&1&1&0\\2&2&1&1&0&0
+ \end{pmatrix}.
+\]
+Since \(\omega\) decreases, \(t^+_{ijk}=1\) exactly when \(k\le D_{ij}\). The row and column sums of \(D\) are \(\alpha-\one\) and \(\beta-\one\). Counting entries of \(D\) at least \(k\) gives \(z^+_k\), so \(z^+=(32,25,7,2)\).
+
+Of the \(144\) entries of \(T\), condition~\eqref{eq:forced} forces \(66\) ones and \(66\) zeros, leaving \(12\) entries of weight zero. For example, \(A_1+B_2=10\), so \((t_{121},t_{122},t_{123},t_{124})=(1,1,1,\varepsilon)\) with \(\varepsilon\in\{0,1\}\). To attain the prescribed margins, we must set six of the twelve free entries to one, using each row \(i\) and each column \(j\) exactly once.
+
+A free entry requires \(A_i+B_j=-\omega_k\), so \(A_i\) and \(B_j\) have the same parity. Order the odd row weights as \(5,3,1\) and the odd column weights as \(7,5,3\). The even weights on either axis are \(4,2,0\). In each block put \(y_k\) at \((i,j)\) if \(t_{ijk}\) is free, and \(0\) if there is no such \(k\). This gives
+\[
+ M_{\rm odd}=\begin{pmatrix}0&y_4&y_3\\y_4&y_3&0\\y_3&0&y_2\end{pmatrix},
+ \qquad
+ M_{\rm even}=\begin{pmatrix}y_3&0&y_2\\0&y_2&y_1\\y_2&y_1&0\end{pmatrix}.
+\]
+Each row and column has two nonzero positions, and each graph is a single \(6\)-cycle. The two alternating choices in each cycle give
+\[
+ \per M_{\rm odd}=y_2y_4^2+y_3^3,\qquad
+ \per M_{\rm even}=y_1^2y_3+y_2^3.
+\]
+The two independent choices give exactly four arrays attaining the weight bound. By~\eqref{eq:slice} their generating polynomial is \(Y^{z^+}\per M_{\rm odd}\per M_{\rm even}=H(Y)\), the initial form in~\eqref{eq:main}. The two matchings in the odd block each have weight \(-24\), and those in the even block have weight \(-12\). Thus the maximum weight is \(\omega\cdot z^+-24-12=-276\). Both \(p\) and \(q\) occur once, so \(w=(p+q)/2\) lies in \(\Newt(f)\cap\Z^4\). Since \(\omega\cdot p=\omega\cdot q=\omega\cdot w=-276\), we have \([Y^w]f=[Y^w]H=0\). Indeed, \(w_1=33\) whereas every first exponent in \(H\) is even.
+\end{proof}
+
+\medskip\noindent\textbf{Finding the weights.}
+Fix the margins \(\alpha,\beta,w\). Vary the real weights \(A,B,\omega\) to minimize
+\(L-A\cdot\alpha-B\cdot\beta-\omega\cdot w\). Set \(A_6=B_6=0\) and require successive entries of each list to decrease by at least one. For a linear program, replace \(L\) by \(\sum_{i,j,k}r_{ijk}\) with \(r_{ijk}\ge0\) and \(r_{ijk}\ge A_i+B_j+\omega_k\). The minimum is zero. Indeed, averaging the arrays for \(p,q\) gives a fractional array with margins \(\alpha,\beta,w\), so its weight is at most \(L\). The displayed weights attain equality, with \(L=215+311-276=250\).
+
+\startpage
+\noindent\textbf{The array for \(p\).}
+At a free position the available layer is \(k=D_{ij}+1\). In row order, choose the free entries in columns \(2,6,1,5,4,3\). Add one to \(D\) at these six positions, shown in bold. The resulting heights \(E_{ij}\) determine all \(144\) entries,
+\[
+ E=\begin{pmatrix}
+ 4&\mathbf4&3&2&2&2\\4&3&2&2&2&\mathbf2\\\mathbf4&2&2&2&2&1\\
+ 3&2&2&2&\mathbf2&0\\2&2&2&\mathbf2&1&0\\2&2&\mathbf2&1&0&0
+ \end{pmatrix},\qquad
+ t_{ijk}=\begin{cases}1& k\le E_{ij},\\0& k>E_{ij}.\end{cases}
+\]
+The row and column sums of \(E\) are \(\alpha\) and \(\beta\). Its entries are at least \(1,2,3,4\) in \(32,29,7,4\) positions, respectively. Thus \(\gamma(T)=p\), and the array contributes \(Y^p=y_1^{32}y_2^{29}y_3^7y_4^4\).
+
+\paragraph{The four pairs of matchings.}
+Adding the exponents of the two chosen monomials to \(z^+\) gives the following third margins.
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Odd block & Even block & Third margin \(\gamma(T)\)\\
+\midrule
+\(y_2 y_4^2\) & \(y_2^3\) & \((32,29,7,4)=p\)\\
+\(y_2 y_4^2\) & \(y_1^2 y_3\) & \((34,26,8,4)\)\\
+\(y_3^3\) & \(y_2^3\) & \((32,28,10,2)\)\\
+\(y_3^3\) & \(y_1^2 y_3\) & \((34,25,11,2)=q\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{The affine lattice.}
+Write \(D_0=\Newt(H)\). Its four vertices are \(w\pm g,w\pm h\), where
+\[
+ g=(1,-1,-1,1),\qquad h=(1,-2,2,-1).
+\]
+The affine lattice consists of the integer points in the plane \(w+\R g+\R h\). The first two coordinates of \(g,h\) form a matrix of determinant \(-1\). The inverse matrix is integral, so \(w+xg+yh\) is integral exactly when \(x,y\) are integers. In these coordinates \(D_0\) is the diamond \(|x|+|y|\le1\). Its only lattice points are the vertices and the center.
+
+% dominance
+\begin{remark}\label{rem:strict}
+For a symmetric polynomial, every point of a face exposed by a strictly decreasing vector \(\omega\) has weakly decreasing coordinates. Swapping an inverted pair would give a point of the Newton polytope of greater weight.
+
+If a partition \(\gamma\) lies on such a face of \(\Newt(\pi_d(s_\lambda*s_\mu))\), then
+\([Y^\gamma]\pi_d(s_\lambda*s_\mu)=g(\lambda,\mu,\gamma)\).
+Indeed, any contributing shape \(\nu\) in~\eqref{eq:kostka} dominates \(\gamma\). If \(\nu\ne\gamma\), at least one partial sum is strictly positive. Since the total sums agree, summation by parts gives
+\[
+ \omega\cdot(\nu-\gamma)=
+ \sum_{j=1}^{d-1}(\omega_j-\omega_{j+1})\sum_{i=1}^j(\nu_i-\gamma_i)>0 .
+\]
+But \(Y^\nu\) occurs since \(K_{\nu,\nu}=1\). This contradicts maximality, leaving only the diagonal term in~\eqref{eq:kostka}.
+\end{remark}
+
+% many
+\startpage
+\section{Counting holes up to permutation}\label{sec:many}
+
+Two holes are equivalent if one exponent vector is a permutation of the other. Symmetry ensures that each orbit in the full Newton polytope has a unique weakly decreasing representative. We first explain how to raise the degree while translating the exposed face and its support by the same vector.
+
+\begin{lemma}[Padding]\label{lem:pad}
+In Lemma~\ref{lem:top}, suppose the polynomial in~\eqref{eq:slice} is nonzero, \(\omega\) is strictly decreasing, \(A_a+B_1+\omega_1>0\), and \(\alpha_a>0\). For every integer \(t\ge0\), appending \(t\) parts equal to one to both \(\alpha\) and \(\beta'\) multiplies the initial form by \(y_1^t\).
+\end{lemma}
+\begin{proof}
+The value \(B_1+\omega_1\) is the unique maximum of \(B_j+\omega_k\). Choose \(\varepsilon>0\) smaller than every gap to the other values and smaller than \(A_a+B_1+\omega_1\). Append \(t\) distinct decreasing weights to \(A\) in
+\[
+             (-B_1-\omega_1,\,-B_1-\omega_1+\varepsilon).
+\]
+They lie below \(A_a\). Each new row has exactly one positive cell, at \(j=k=1\), and no zero cells. Thus the new margins are \((\alpha,1^t)\) and \(\beta+t\varepsilon_1\), where \(\varepsilon_1=(1,0,\ldots,0)\). Conjugating the latter gives \((\beta',1^t)\), and the added cells contribute \(y_1^t\).
+\end{proof}
+
+For the weights of Section~\ref{sec:proof}, the smallest row weight is \(0\) and \(B_1+\omega_1=5\). Hence there is a four-variable counterexample in \emph{every} degree \(n\ge72\). The translated hole is \(w+(n-72)\varepsilon_1\). We make no claim of minimality.
+
+\begin{theorem}\label{thm:strict}
+For \(r\ge1\) and \(n\ge72r^2\), there are two partitions of \(n\) whose Kronecker product in \(4r\) variables has at least
+\[
+                       (5^r-3^r)/2
+\]
+holes on one face exposed by strictly decreasing weights. All these holes are distinct partitions.
+\end{theorem}
+\begin{proof}
+Keep the six rows from Section~\ref{sec:proof}. Make \(r\) copies of the columns and of the four variables, with weights
+\[
+ A_i,\qquad B_{J,j}=64J+B_j,\qquad \omega_{K,k}=-64K+\omega_k,
+ \qquad 0\le J,K<r .
+\]
+In decreasing weight order, \(J\) runs downwards and \(K\) upwards. Since \(-10\le A_i+B_j+\omega_k\le10\), the shift \(64(J-K)\) determines the sign off the diagonal. Blocks with \(J>K\) are wholly positive and those with \(J<K\) wholly negative. Each diagonal block is the original \(6\times6\times4\) box.
+
+Take as first margin the positive row counts plus \(r\) in each row, and as second margin the positive column counts plus one in each column. These are partitions, since positive slice counts increase weakly with the corresponding weights. Each positive off-diagonal block contributes \(6\cdot4=24\) per row and column, and \(6^2=36\) per third coordinate. Thus the first margin is \(r\alpha+24\binom r2\one\), and column block \(J\) has margin \(\beta+24J\one\). The common size is \(144\binom r2+72r=72r^2\). We use the first partition and the conjugate of the second as the Schur indices.
+
+\smallskip\noindent\emph{A product inside the face.}
+Choosing either matching in each of the two cycles in each diagonal block gives \(4^r\) supported points by Lemma~\ref{lem:top}. Their convex hull is a translate of \(D_0^r\), contained in the exposed face. In block \(K\) the translation is \(36(r-1-K)\one\). Indeed, the \(K\)-th group of variables belongs to \(r-1-K\) positive off-diagonal blocks. The convex hull is a Cartesian product because the choices are independent. Given a convex combination in each factor, multiplying their coefficients gives the required convex combination of tuples.
+
+\startpage
+\noindent\emph{A parity constraint on the support of the face.}
+The rows are shared by all blocks. A selection may use two edges at a row in one diagonal block and none at that row in another. Thus the \(4^r\) choices above need not exhaust the support.
+
+Every selection on the face uses one zero cell per column and \(r\) per row. Identify corresponding columns in the \(r\) copies and add the edge multiplicities. On each of the two original cycles this gives nonnegative integer edge multiplicities of degree \(r\) at each vertex. At each vertex the two incident multiplicities sum to \(r\). Starting with multiplicity \(s\) on one edge, the successive multiplicities therefore alternate between \(s\) and \(r-s\). The two edges labeled \(y_1\) in \(M_{\rm even}\) belong to the same alternating class. They occur together in the matching with column list \((1,3,2)\) in the even block. Their total multiplicity is therefore even.
+Thus, at every supported point of the face, the sum of the first coordinates of the \(r\) blocks is even, since the positive cells contribute \(32+36(r-1-K)\) in each block. Each translated diamond has four vertices with even first coordinate and a center with odd first coordinate. Every choice with an odd number of centers lies in the convex hull just constructed and violates the parity constraint. It is therefore a hole. The number of such choices is
+\[
+ \sum_{\ell\ \mathrm{odd}}\binom r\ell 4^{r-\ell}
+ =\frac{(4+1)^r-(4-1)^r}{2}.
+\]
+By Remark~\ref{rem:strict} all the resulting exponents are partitions. Here the smallest row weight is \(0\) and \(B_{r-1,1}+\omega_{0,1}=64(r-1)+5\). Thus Lemma~\ref{lem:pad} translates the entire face, including these holes, to every larger degree.
+\end{proof}
+
+\begin{cor}\label{cor:distinct}
+The maximum number of holes up to permutation of the variables on one exposed face of a degree-\(n\) Kronecker product is \(\exp(\Theta(\sqrt n))\). The same order holds if the exposing weights must be strictly decreasing.
+\end{cor}
+\begin{proof}
+This means that for some \(0<c<C\), the maximum lies between \(e^{c\sqrt n}\) and \(e^{C\sqrt n}\) for all sufficiently large \(n\). Take \(r=\lfloor\sqrt{n/72}\rfloor\) in Theorem~\ref{thm:strict} for the lower bound. Distinct weakly decreasing exponents are inequivalent.
+
+For the upper bound, every orbit determines a partition of \(n\) by sorting and dropping zeros. Write \(p(n)\) for the number of such partitions. Choosing the multiplicity of each part \(k\) independently gives Euler's product for \(t>0\),
+\[
+ p(n)e^{-nt}\le\sum_{m\ge0}p(m)e^{-mt}=\prod_{k\ge1}(1-e^{-kt})^{-1}.
+\]
+Take logarithms, expand \(-\log(1-x)=\sum_{j\ge1}x^j/j\) and sum first over \(k\). This gives
+\[
+ \log p(n)\le nt+\sum_{j\ge1}\frac1{j(e^{jt}-1)}
+ \le nt+\frac1t\sum_{j\ge1}\frac1{j^2}\le nt+\frac2t.
+\]
+Here \(e^{jt}-1\ge jt\) and \(1/j^2\le1/(j(j-1))\) for \(j\ge2\). Taking \(t=n^{-1/2}\) proves the bound.
+\end{proof}
+
+% labels
+\startpage
+\section{Holes with labeled variables}\label{sec:manylabels}
+We now distinguish monomials even when one is a permutation of another. By allowing equal weights, we can attach a Schur polynomial in new variables to the degree-\(72\) example. Each monomial of this factor gives a different copy of the missing center.
+
+\begin{prop}\label{prop:schur}
+Let \(\nu\) be a partition of \(T>0\) with largest part \(b\) and at most \(m\) parts. There is a Kronecker product of degree \(72+24b+T\) in \(Y=(y_1,\ldots,y_4)\) and \(Z=(z_1,\ldots,z_m)\) with initial form
+\begin{equation}\label{eq:schurfactor}
+                 (y_1y_2y_3y_4)^{6b}\,H(Y)s_\nu(Z).
+\end{equation}
+\end{prop}
+\begin{proof}
+Prepend \(b\) rows with common weight \(20\) to the data of Section~\ref{sec:proof}, and give all \(m\) new variables weight \(-27\). Write \(X=(x_1,\ldots,x_b)\) for the new row variables. Use the two partitions
+\[
+ \widetilde\alpha=(24+\nu'_1,\ldots,24+\nu'_b,\alpha),
+ \qquad \widetilde\beta=\beta+4b\one+T\varepsilon_1
+\]
+in~\eqref{eq:extract}, so the second Schur index is \(\widetilde\beta'\). Each new row has all \(24\) cells on the old labels positive, since \(20+0-10>0\). These cells contribute
+\[
+               X^{24\one}V^{4b\one}(y_1y_2y_3y_4)^{6b}.
+\]
+On a new label \(z_j\), the cell weight is at most \(20+7-27=0\), with equality precisely for a new row and the first column.
+
+In the concatenated row list \((X,U)\), only the new rows have equal weights. Every ratio in \(\Delta(X,U)\Delta(V)\) involving an old row or two distinct columns has negative weight. Thus its part of weight zero is exactly \(\Delta(X)\). At the upper bound on weight, the remaining coefficient in \(X\) is
+\[
+ \begin{aligned}
+ [X^{\nu'}]\Delta(X)\prod_{i=1}^{b}\prod_{j=1}^m(1+x_i v_1 z_j)
+ &= [X^{\nu'}]\Delta(X)\sum_{\tau}s_\tau(X)v_1^{|\tau|}s_{\tau'}(Z)\\
+ &=v_1^T s_\nu(Z).
+ \end{aligned}
+\]
+The first equality uses~\eqref{eq:dual} with the variables \(v_1z_j\) and homogeneity. The extraction rule~\eqref{eq:pick} then selects just \(\tau=\nu'\). This accounts for the last \(T\) extra powers of \(v_1\). The old rows and columns now have residual margins \(\alpha,\beta\), giving \(H(Y)\) as before. Since \(s_\nu(Z)\ne0\), the bound is attained.
+\end{proof}
+
+\begin{theorem}\label{thm:all}
+For all sufficiently large \(n\), a single exposed face of a Kronecker product of degree \(n\) in \(n\) variables contains at least \(4^n/n^{O(1)}\) holes.
+\end{theorem}
+\begin{proof}
+Take \(b=\lceil\log_2 n\rceil\), \(m=n-4\), and \(T=n-72-24b\). Let \(\nu\) consist of \(\lfloor T/b\rfloor\) parts equal to \(b\) followed by the remainder, omitting a zero remainder. For large \(n\) this partition fits the hypotheses of Proposition~\ref{prop:schur}. The sum of its first \(j\) parts is \(\min(jb,T)\). By~\eqref{eq:dominance},
+\[
+ \supp(s_\nu(Z))=\{\gamma\in\Z_{\ge0}^m:\ \textstyle\sum_i\gamma_i=T,\quad\gamma_i\le b\text{ for all }i\}.
+\]
+Indeed, these bounds give every dominance inequality after sorting, and a part exceeding \(b\) violates the first. The same linear bounds hold throughout the convex hull. Thus every integer point of that hull is in the support.
+
+The factors \(H(Y)\) and \(s_\nu(Z)\) in~\eqref{eq:schurfactor} use disjoint variables. Their supports and Newton polytopes therefore combine by Cartesian product. The monomial prefactor adds \(6b\one\) to the first four coordinates. Since the only hole of \(D_0\) is \(w\), the holes on the new face are exactly
+\[
+          (w+6b\one,\gamma),\qquad \gamma\in\supp(s_\nu(Z)).
+\]
+
+\startpage
+\noindent There are \(\binom{T+m-1}{m-1}\) weak compositions before the upper bounds are imposed. To see this, separate \(T\) identical objects into \(m\) ordered groups with \(m-1\) dividers. Subtracting \(b+1\) from a specified part of size at least \(b+1\) shows that the fraction violating that bound is
+\[
+ \frac{\binom{T-b-1+m-1}{m-1}}{\binom{T+m-1}{m-1}}
+ =\prod_{j=0}^{b}\frac{T-j}{T+m-1-j}
+ \le 2^{-b-1},
+\]
+since \(T\le m-1\). Adding over all \(m\) possible violations gives at most \(m\,2^{-b-1}<1/2\). At least half the compositions remain. Finally,
+\[
+ \binom{T+m-1}{m-1}=\binom{T+m-1}{T}\ge\binom{2T}{T}\ge\frac{4^T}{2T+1},
+\]
+because the largest coefficient of \((1+x)^{2T}\) is at least the average. Since \(n-T=72+24\lceil\log_2 n\rceil\), this gives at least \(4^n/(C n^{49})\) holes for an absolute constant \(C\).
+\end{proof}
+
+% cubes
+\section{Exposed lattice cubes}\label{sec:cubes}
+We next prescribe the full face and its lattice. An affine lattice equivalence here identifies the integer points in the entire affine span of the face with the standard integer lattice in the indicated coordinates.
+
+\begin{theorem}\label{thm:cube}
+For \(r\ge1\) and every \(n\ge108r^3-4r\), some degree-\(n\) Kronecker product in \(6r\) variables has an exposed face lattice-equivalent to \([0,2]^r\). Its only supported points are the \(2^r\) vertices, all with coefficient one. It has exactly \(3^r-2^r\) holes.
+\end{theorem}
+
+\begin{proof}
+The \emph{lattice length} of an integral segment is the greatest common divisor of the absolute coordinate differences of its endpoints. We first construct an edge of lattice length two. Take
+\[
+ \begin{aligned}
+ A&=(0,-5,-9,-12,-14,-16),&\alpha&=(34,28,16,13,9,4),\\
+ B&=(10,3,2,0,-4,-5),&\beta&=(33,21,19,15,9,7),\\
+ \omega&=(13,12,10,6,5,4).
+ \end{aligned}
+\]
+Both partitions have size 104. As before, the positive cells have first two margins \(\alpha-\one,\beta-\one\). For verification, the matrices below give their counts \(D_{ij}\) and the label \(k\) of the zero cell at \((i,j)\), with a dot for absence.
+\[
+ \begin{pmatrix}
+ 6&6&6&6&5&4\\6&6&6&4&3&2\\6&3&3&3&0&0\\
+ 6&3&2&1&0&0\\5&2&1&0&0&0\\3&0&0&0&0&0
+ \end{pmatrix}
+ \qquad
+ \begin{pmatrix}
+ \cdot&\cdot&\cdot&\cdot&6&5\\
+ \cdot&\cdot&\cdot&5&\cdot&3\\
+ \cdot&4&\cdot&\cdot&1&\cdot\\
+ \cdot&\cdot&3&2&\cdot&\cdot\\
+ 6&\cdot&2&\cdot&\cdot&\cdot\\
+ 4&1&\cdot&\cdot&\cdot&\cdot
+ \end{pmatrix}.
+\]
+The positive third margin is \((24,22,19,13,11,9)\). The zero cells form one 12-cycle between rows and columns. Its two perfect matchings have column lists \((6,4,5,3,1,2)\) and \((5,6,2,4,3,1)\) in row order. Thus Lemma~\ref{lem:top} gives the initial form \(Y^u+Y^v\) of \(s_\alpha*s_{\beta'}\), where
+\[
+ u=(26,22,20,13,13,10),\qquad v=(24,24,20,15,11,10).
+\]
+Since \(v-u=2(-1,1,0,1,-1,0)\), its Newton segment has precisely one interior lattice point.
+
+Now copy \emph{all three} axes \(r\) times. For \(0\le I,J,K<r\), take the weights
+\[
+  64I+A_i,\qquad 64rJ+B_j,\qquad -64(r+1)K+\omega_k,
+\]
+and order each axis by decreasing weight. A cell gains \(64((I-K)+r(J-K))\). Since \(|I-K|<r\), the shift vanishes exactly for \(I=J=K\). The local weights lie between \(-17\) and \(23\). Consequently each mixed block is entirely positive or entirely negative. Replacing \((I,J,K)\) by \((r-1-I,r-1-J,r-1-K)\) negates the shift and pairs the two kinds. Each diagonal block retains the 12-cycle.
+
+As in Theorem~\ref{thm:strict}, adding \(\one\) to each of the first two margins of \(T^+\) gives partitions. Half the \(r^3-r\) mixed blocks contribute \(6^3\) cells each, giving common size \(216(r^3-r)/2+104r=108r^3-4r\).
+
+Each row and column belongs to a unique diagonal block. The matching conditions therefore separate completely. By Lemma~\ref{lem:top} the initial form is a monomial times
+\[
+                 \prod_{K=0}^{r-1}\bigl(Y_K^u+Y_K^v\bigr),
+\]
+where \(Y_K\) is the list of six variables in block \(K\). Let \(c\) be the exponent obtained by choosing \(u\) in every block, including the monomial prefactor. Let \(d_K\) equal \((v-u)/2\) in block \(K\) and zero elsewhere. The affine map
+\[
+       (t_0,\ldots,t_{r-1})\longmapsto c+\sum_{K=0}^{r-1}t_K d_K
+\]
+sends \([0,2]^r\) onto the face. Each \(d_K\) has a coordinate equal to \(1\) where all other directions vanish. Reading these coordinates after subtracting \(c\) recovers the parameters, proving the lattice equivalence. There are \(3^r\) integer parameter vectors in the cube. Exactly the \(2^r\) choices with \(t_K\in\{0,2\}\) occur, once each. Lemma~\ref{lem:pad} applies since the smallest row weight is \(-16\) and the largest column and third weights sum to at least \(23\).
+\end{proof}
+
+\begin{remark}
+Using the degree-72 data with the same three block shifts gives a face lattice-equivalent to \(D_0^r\) in degree \(144(r^3-r)/2+72r=72r^3\). It has \(5^r-4^r\) holes. In Theorem~\ref{thm:strict} sharing the rows reduces the degree to \(72r^2\) but may allow selections that are not matchings in each block.
+\end{remark}
+
+% complexity
+\section{The complexity of monomial occurrence}\label{sec:complexity}
+\textcite[\S7.2, p.~26]{PZ} ask whether \KM{} is \(\NP\)-complete. For \(\lambda,\mu\vdash n\) and a weak composition \(\gamma\) of \(n\) with \(d\) entries, the question is whether
+\(K(\lambda,\mu,\gamma):=[Y^\gamma]\pi_d(s_\lambda*s_\mu)>0\).
+Here \(d\) may grow. Appending zeros to \(\gamma\) preserves the coefficient, as setting the extra variables to zero shows. Thus the three input lists can be padded to equal length even if \(\ell(\mu)>d\).
+
+A part \(m\) takes \(m\) marks in unary or its base-two digits in binary, with separators in both cases. We measure time in the input length. A problem belongs to \(\NP\) if its yes instances are exactly those admitting a polynomial-length witness verifiable in polynomial time. A function belongs to \(\shP\) if it counts accepting witnesses of such a verifier.
+
+A polynomial-time reduction transforms instances while preserving the yes or no answer. A \emph{parsimonious} reduction preserves the exact count of solutions. A problem is \emph{hard} for a class if every problem in that class reduces to it, and \emph{complete} if it also belongs to the class.
+
+\startpage
+\begin{theorem}\label{thm:complexity}
+Deciding whether \(K(\lambda,\mu,\gamma)>0\) is \(\NP\)-complete, even for \(\mu=\lambda'\). Computing \(K(\lambda,\mu,\gamma)\) is \(\shP\)-complete under parsimonious reductions. These statements hold for both unary and binary encodings of the parts.
+\end{theorem}
+\begin{proof}
+\emph{A formula for the witnesses.}
+Denote Schur coefficient extraction in \(X\) by \([s_\mu(X)]\), taking at least \(n\) variables to retain every partition of \(n\). Define the multiple Littlewood--Richardson coefficient
+\[
+    c^\lambda_{\rho^1,\ldots,\rho^d}=[s_\lambda]\prod_{i=1}^d s_{\rho^i}
+\]
+using ordinary multiplication. The splitting identity~\parencite[Ch.~I, (5.9), p.~72]{Mac}, iterated over \(d\) lists of variables, gives
+\begin{equation}\label{eq:split}
+ s_\lambda(Z_1,\ldots,Z_d)=\sum_{\sum_i|\rho^i|=n}
+ c^\lambda_{\rho^1,\ldots,\rho^d}\prod_{i=1}^d s_{\rho^i}(Z_i).
+\end{equation}
+Take \(Z_i=y_iX\). Their concatenation is \(XY\) up to order. By homogeneity the coefficient of \(Y^\gamma\) keeps exactly the terms with \(|\rho^i|=\gamma_i\). Applying \([s_\mu(X)]\) to both sides and using~\eqref{eq:prod} on the left now gives~\parencite[\S4.1, (4.1), p.~12]{PZ}
+\begin{equation}\label{eq:multi}
+ K(\lambda,\mu,\gamma)
+ =\sum_{\rho^i\vdash\gamma_i}
+   c^\lambda_{\rho^1,\ldots,\rho^d}\,
+   c^\mu_{\rho^1,\ldots,\rho^d}.
+\end{equation}
+
+\emph{Tableaux and their encoding.}
+For diagrams \(\delta\subseteq\eta\), write \(\eta/\delta\) for the boxes of \(\eta\) left after removing \(\delta\). The Littlewood--Richardson rule~\parencite[Ch.~I, (9.2), p.~143]{Mac} counts \(c^\eta_{\delta,\rho}\) by semistandard tableaux of this skew shape and content \(\rho\) satisfying one more condition. Read rows from top to bottom, each from right to left. In every prefix of this word, the number of \(j\)'s must be at least the number of \((j+1)\)'s for every \(j\).
+
+Applying the rule successively, a witness for~\eqref{eq:multi} comprises the common contents \(\rho^1,\ldots,\rho^d\) and two chains of diagrams from \(\varnothing\) to \(\lambda\) and \(\mu\). At step \(k\) both successive differences carry such tableaux of content \(\rho^k\). Each pair of filled chains contributes one.
+
+For binary inputs a full diagram may be too large. For each step \(\delta\subseteq\eta\), record the number \(t_{ij}\) of entries \(j\) in row \(i\). The rows are weakly increasing, so these counts determine the filling. Check nonnegativity, row sums \(\eta_i-\delta_i\), column sums \(\rho^k_j\), and
+\[
+ \delta_i+\sum_{h<j}t_{ih}\ \ge\ \delta_{i+1}+\sum_{h\le j}t_{i+1,h},
+ \qquad
+ \sum_{h<i}t_{hj}\ \ge\ \sum_{h\le i}t_{h,j+1}.
+\]
+The first inequality enforces strict increase down columns. Each entry \(\le j\) in row \(i+1\) must have a removed box or an entry \(<j\) above it. The second checks the prefix condition at its tightest point in row \(i\), after reading its \((j+1)\)'s and before its \(j\)'s. See also~\parencite[\S3, (CS), (LR) and Lemma~3.1]{PV}.
+
+For example, a row \(1,1,2,2,3\) is stored as \((2,2,1,0,\ldots)\). In reading order its two \(2\)'s precede both \(1\)'s. Thus for the pair \(1,2\) the preceding rows must already contain at least two more \(1\)'s than \(2\)'s.
+
+An entry \(j+1\) requires a \(j\) in a higher row, so row \(i\) contains only entries at most \(i\). Put \(D=\max\{d,\ell(\lambda),\ell(\mu)\}\). Padding all vectors to length \(D\) and count matrices to \(D\times D\), with \(\lceil\log_2(n+1)\rceil\) bits per number, gives one encoding per witness of length \(O(D^3\log(n+1))\). All checks, including diagram containment and the prescribed endpoints, take polynomial time. This proves membership in \(\shP\) and hence the decision bound.
+
+\startpage
+\noindent\emph{Counting hardness.}
+In \(3\)-SAT we ask for a truth assignment satisfying a conjunction of clauses, each a disjunction of at most three literals (variables or their negations). Counting these assignments is \(\shP\)-complete under parsimonious reductions~\parencite[\S3, Facts~1--2, p.~411]{Val}. The point for counting is that once the input bits of a verifier circuit with gates of at most two inputs are fixed, the truth values of its gates are uniquely determined. Encoding each gate by clauses enforcing its truth table and requiring the output to be true therefore gives exactly one extension of each accepting input.
+
+We use \emph{numerical three-dimensional matching with distinct integers}. The input consists of three lists \(a_i,b_j,c_k\) of length \(m\) and a target \(T\), with
+\(\sum_i(a_i+b_i+c_i)=mT\).
+A solution is a set of \(m\) triples \((i,j,k)\) using each index once on its axis and satisfying \(a_i+b_j+c_k=T\). The order of the triples is immaterial. The \textcite[Problem~2 and proof of Thm.~3, steps 1--3, pp.~24:5--24:6]{MIT} give a parsimonious reduction from \(3\)-SAT to this problem.
+
+Distinctness allows us to sort the lists in strictly decreasing order and take weights \(A_i=a_i\), \(B_j=b_j\), \(\omega_k=c_k-T\). Write \(u^+,v^+,z^+\) for the positive margins as in Section~\ref{sec:face}. Set
+\[
+        \alpha=u^++\one,\qquad \beta=v^++\one,\qquad \gamma=z^++\one.
+\]
+These are partitions of size \(|P|+m\) since the positive counts on each axis weakly decrease with the weights. The prescribed exponents have total weight \(L\), since the additional ones contribute \(\sum_i(A_i+B_i+\omega_i)=0\). Lemma~\ref{lem:top} thus gives
+\begin{equation}\label{eq:match}
+ K(\alpha,\beta',\gamma)
+  =[U^{\one}V^{\one}Y^{\one}]
+       \prod_{a_i+b_j+c_k=T}(1+u_i v_j y_k).
+\end{equation}
+The exponent one at each index requires it to occur in exactly one selected triple. This bijection gives the correct count even if no matching exists, since~\eqref{eq:match} tests the bound itself. Inspecting \(m^3\) triples suffices and the degree is at most \(m^3+m\), so even the unary output has polynomial length. This proves counting hardness.
+
+\emph{Conjugate inputs.}
+For the decision claim we use the restricted table problem of \textcite{BDG}, in the form of~\parencite[(3.6) and Thm.~3.7, pp.~18--19]{IMW}. Index all three axes by \(0,\ldots,2r\). The positive background will be the set
+\[
+                       \{(i,j,k):i+j+k<2r\},\qquad h_i=\binom{2r-i+1}{2}.
+\]
+Its three margins are all \(h\), by counting pairs with \(j+k<2r-i\). It is \(\NP\)-hard in unary to decide the existence of a binary array with margins \((\alpha,\alpha,\gamma)\), where
+\[
+ \alpha=h+(1^{r+1},0^r),\qquad \gamma=h+(d_{2r},\ldots,d_0),
+ \quad
+ \sum_{k=0}^{2r}d_k=r+1,\qquad \sum_{k=0}^{2r} k d_k=r(r+1).
+\]
+Here \(d_k\ge0\) are integers. We permuted the axes of the cited instances to put the equal margins first. We need only a weak composition for \(\gamma\). Use \(A_i=-i\), \(B_j=-j\), \(\omega_k=2r-k\). The displayed set is exactly the positive background. The changes to the margins add weight
+\[
+         -2\sum_{i=0}^{r}i+\sum_{k=0}^{2r}(2r-k)d_{2r-k}=0.
+\]
+Therefore every realizing array uses all positive cells and no negative cells. By Lemma~\ref{lem:top} their number is \(K(\alpha,\alpha',\gamma)\). The degree \(\binom{2r+2}{3}+r+1\) is polynomial in the list length. This gives the decision reduction for both encodings.
+\end{proof}
+
+% appa
+\startpage
+\appendix
+\section{An unrestricted realization of binary margins}\label{app:frame}
+The maximum-weight hypothesis in Lemma~\ref{lem:top} is useful for keeping the degree small. If one allows a larger degree and one more variable, an entire generating function of binary arrays can be realized as the coefficient of a single power of that variable.
+
+\begin{prop}\label{prop:frame}
+Let \(\alpha,\beta\) be partitions of \(R\) padded to length \(a\). There are partitions \(\Lambda,\Xi\) of \(R+M\), where
+\[
+                 M=a^2+\sum_{i=1}^a(i-1)(\alpha_i+\beta_i),
+\]
+such that
+\[
+ [x_0^M](s_\Lambda*s_{\Xi})(x_0,Y)=[U^\alpha V^\beta]F(U,V,Y),
+\]
+and no larger exponent of \(x_0\) occurs. Each of \(U,V\) has \(a\) variables.
+\end{prop}
+\begin{proof}
+Let \(a_i=\sum_{j=i}^a\alpha_j\) and \(b_i=\sum_{j=i}^a\beta_j\), with \(a_{a+1}=b_{a+1}=0\). Set \(B=(b_1,\ldots,b_a)\), \(B_0=(b_2,\ldots,b_{a+1})\), dropping zeros. Concatenating row lists, put
+\[
+ \begin{aligned}
+ \Lambda&=(a+a_1,\ldots,a+a_a,B_0'),\\
+ \Xi&=(a+a_2,\ldots,a+a_{a+1},B'),\\
+ \theta&=(a+a_2,\ldots,a+a_{a+1},B_0').
+ \end{aligned}
+\]
+The lower diagrams have width at most \(a\), so these lists are partitions. Their construction gives \(\theta=\Lambda\cap\Xi\) and \(|\theta|=a^2+\sum_i(a_{i+1}+b_{i+1})=M\). 
+For diagrams \(\eta\subseteq\kappa\) the \emph{skew Schur function}
+\(s_{\kappa/\eta}=\sum_\nu c^\kappa_{\eta,\nu}s_\nu\)
+is the generating function of semistandard fillings of \(\kappa/\eta\), each counted by its content~\parencite[Ch.~I, (5.1)--(5.3), (5.12), pp.~70--73]{Mac}. Regrouping~\eqref{eq:split} for two lists gives
+\[
+                 s_\kappa(X,Z)=\sum_{\eta\subseteq\kappa}s_\eta(X)s_{\kappa/\eta}(Z).
+\]
+Apply this with \(\kappa=\Lambda\), replacing \(X,Z\) by \(x_0 X,XY\), respectively. For \(X\) of length at least \(R+M\), the coefficient of \(s_\Xi(X)\) on the left is \((s_\Lambda*s_\Xi)(x_0,Y)\) by~\eqref{eq:prod}. On the right, \(s_\eta(x_0X)=x_0^{|\eta|}s_\eta(X)\), and
+\[
+ [s_\Xi(X)]s_\eta(X)s_\nu(X)=c^\Xi_{\eta,\nu}=[s_\nu]s_{\Xi/\eta},
+\]
+with the skew function taken as zero if \(\eta\not\subseteq\Xi\). Expanding \(s_{\Lambda/\eta}(XY)\) by~\eqref{eq:prod} and linearity thus gives
+\begin{equation}\label{eq:skewpair}
+ [x_0^m](s_\Lambda*s_{\Xi})(x_0,Y)
+ =\sum_{\substack{\eta\subseteq\theta\\ |\eta|=m}}
+               (s_{\Lambda/\eta}*s_{\Xi/\eta})(Y).
+\end{equation}
+The sum is empty for \(m>M\), and only \(\eta=\theta\) remains for \(m=M\).
+
+Row \(i\) of \(\Lambda/\theta\) occupies columns \(a+a_{i+1}+1,\ldots,a+a_i\). These intervals are disjoint, so the rows can be filled independently. Similarly, column \(j\) of \(\Xi/\theta\) occupies rows \(a+b_{j+1}+1,\ldots,a+b_j\), disjoint from those of every other column. Thus
+\[
+ s_{\Lambda/\theta}=\prod_i h_{\alpha_i}=:h_\alpha,\qquad
+ s_{\Xi/\theta}=\prod_j e_{\beta_j}=:e_\beta .
+\]
+Here \(h_r=s_{(r)}\) is the complete homogeneous symmetric function, the sum over weakly increasing lists of \(r\) indices of the corresponding monomials. For the elementary symmetric function \(e_r=s_{(1^r)}\) the indices increase strictly. Both equal \(1\) for \(r=0\).
+
+Extract \(U^\alpha\) from~\eqref{eq:ordinary} with \(X=U\), and \(V^\beta\) from~\eqref{eq:dual} with \(X=V\). The products on the left generate independent rows and columns, respectively. This gives Young's rule and its conjugate,
+\[
+ h_\alpha=\sum_\rho K_{\rho,\alpha}s_\rho,\qquad
+ e_\beta=\sum_\sigma K_{\sigma,\beta}s_{\sigma'}.
+\]
+Consequently \((h_\alpha*e_\beta)(Y)=[U^\alpha V^\beta]F\) by the expansion of \(F\) in Lemma~\ref{lem:extract} and \(s_\rho*s_{\sigma'}=s_{\rho'}*s_\sigma\).
+\end{proof}
+
+\paragraph{The degree-\(470\) example.}
+For the degree-\(104\) data in the proof of Theorem~\ref{thm:cube}, take \(a=6\). The tail sums in the construction are \((104,70,42,26,13,4)\) and \((104,71,50,31,16,7)\). Hence \(M=36+155+175=366\) and
+\[
+ \begin{aligned}
+ \Lambda&=(110,76,48,32,19,10,5^7,4^9,3^{15},2^{19},1^{21}),\\
+ \Xi&=(76,48,32,19,10,6^8,5^9,4^{15},3^{19},2^{21},1^{33}).
+ \end{aligned}
+\]
+On the face where the exponent of \(x_0\) is \(366\), maximizing the remaining weight \(\omega\) gives the same two matchings. The degree-470 product therefore has coefficients \(1,1,0\) at \((366,u)\), \((366,v)\), and \((366,(u+v)/2)\). This also illustrates why the unrestricted construction is unnecessary when the desired exponents already attain the weight bound in Lemma~\ref{lem:top}.
+
+% appb
+\section{A direct character check in GAP}\label{app:check}
+The proof of Theorem~\ref{thm:main} requires no computer calculation. We give an independent check using the characters of \(S_{72}\).
+
+\paragraph{Two different character sums.}
+A permutation of \emph{cycle type} \(\rho=(1^{m_1}2^{m_2}\cdots)\vdash72\) has \(m_j\) cycles of length \(j\). Its centralizer, the group of permutations commuting with it, has order
+\(z_\rho=\prod_j j^{m_j}m_j!\).
+Indeed, one may rotate each cycle and permute cycles of equal length. Hence \(72!/z_\rho\) permutations have this type. Write \(\chi^\lambda(\rho)\) for the trace of such a permutation on \(S^\lambda\). Traces multiply under tensor products. The Frobenius characteristic formula~\parencite[Ch.~I, (7.2)--(7.8), pp.~113--115]{Mac} therefore gives
+\begin{equation}\label{eq:characters}
+ f=\sum_{\rho\vdash72}\frac{\chi^\lambda(\rho)\chi^\mu(\rho)}{z_\rho}\,p_\rho(Y),
+ \qquad p_\rho(Y)=\prod_{j\ge1}(y_1^j+y_2^j+y_3^j+y_4^j)^{m_j}.
+\end{equation}
+To compute \([Y^\gamma]f\), replace \(p_\rho(Y)\) by \([Y^\gamma]p_\rho(Y)\). This counts ways to assign the cycles to four labeled blocks of sizes \(\gamma_i\), since a block fixed by the permutation is a union of whole cycles. Cycles of equal length remain distinguishable. The count is the \emph{Young permutation character}, the trace on the vector space with these ordered block decompositions as a permuted basis.
+
+When \(\gamma\) is a partition, replacing \(p_\rho(Y)\) by the irreducible character \(\chi^\gamma(\rho)\) gives \(g(\lambda,\mu,\gamma)\) by character orthogonality. Indeed, the weighted sum \(\sum_{\rho\vdash72}\chi^\sigma(\rho)\chi^\gamma(\rho)/z_\rho\) is one if \(\sigma=\gamma\) and zero otherwise. Remark~\ref{rem:strict} explains why the two answers coincide for the five exponents below.
+
+For example, on a permutation of type \((2,2)\) the value for two labeled blocks of size \(2\) is \([y_1^2y_2^2](y_1^2+y_2^2)^2=2\). Either cycle can go in the first block. More generally, if \(N_\rho(\gamma)\) denotes the block count, removing one specified cycle of length \(j\) leaves a cycle type \(\widehat\rho\) and gives the recursion
+\[
+        N_\rho(\gamma)=\sum_{i:\,\gamma_i\ge j}
+                        N_{\widehat\rho}(\gamma-j\varepsilon_i),
+\]
+where \(\varepsilon_i\) is the \(i\)-th coordinate vector. The empty type contributes one when all block sizes are zero. This recursion keeps the multiplicities even if several blocks have the same size.
+
+\startpage
+\noindent\textbf{Computing the traces.}
+The GAP program \texttt{check\_S72.g} uses the \emph{Murnaghan--Nakayama rule}~\parencite[Ch.~I, \S7, Ex.~5(a), p.~117]{Mac}. For a cycle of length \(j\), remove \(j\) boxes so that the remaining boxes form a Young diagram and the removed boxes form a \emph{border strip}, connected along edges and containing no \(2\times2\) square. Sum over all such removals. A strip occupying \(h\) rows contributes \((-1)^{h-1}\) times the character of the smaller diagram on the remaining cycles. The empty diagram contributes \(1\) on the empty cycle type.
+
+Here is the determinant form of this recursion. Fix \(r\ge\ell(\nu)\), pad \(\nu\) to length \(r\) and put \(b=\nu+\delta_r\). By character orthogonality,
+\(p_\rho=\sum_{\nu\vdash|\rho|}\chi^\nu(\rho)s_\nu\).
+Applying~\eqref{eq:pick} in \(r\) variables gives
+\[
+ \chi^\nu(\rho)=[U^b]\,a_{\delta_r}(U)p_\rho(U)
+ =\sum_{i=1}^r[U^{b-j\varepsilon_i}]\,a_{\delta_r}(U)p_{\widehat\rho}(U),
+\]
+since \(p_\rho(U)=(u_1^j+\cdots+u_r^j)p_{\widehat\rho}(U)\). A negative exponent gives zero. Repeated exponents give zero by alternation. Otherwise sort the exponents into decreasing order, keeping the sign of the sorting permutation. Subtracting \(\delta_r\) gives the smaller partition.
+
+We use \(r=4\) for the five target partitions \(\gamma\) and \(r=6\) for \(\lambda\) and \(\mu'\). Since \(\mu\) has \(19\) rows, we obtain \(\chi^\mu(\rho)\) from \(\chi^{\mu'}(\rho)\) by multiplying by the sign \((-1)^{72-\ell(\rho)}\), as in Lemma~\ref{lem:extract}. GAP's \texttt{BetaSet} lists the exponents in increasing order. The program caches the signed transitions and reuses values for shared subproblems. For the identity and a single transposition it calls GAP's \texttt{CharValueSymmetric} directly.
+
+\paragraph{Results.}
+We enumerated all \(5{,}392{,}783\) cycle types. A cycle longer than \(24\) gives zero for both input characters, since the largest hook lengths of \(\lambda\) and \(\mu'\) are \(22\) and \(24\). We used the class sizes \(72!/z_\rho\) as integer weights and divided the final sums by \(72!\). The last column counts nonzero summands for the monomial coefficient.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+ \toprule
+ \(\gamma\)&\([Y^\gamma]f\)&\(g(\lambda,\mu,\gamma)\)&Nonzero summands\\
+ \midrule
+ \((32,29,7,4)\)&1&1&\(2{,}987{,}067\)\\
+ \((34,25,11,2)\)&1&1&\(2{,}958{,}813\)\\
+ \((33,27,9,3)\)&0&0&\(2{,}882{,}247\)\\
+ \((34,26,8,4)\)&1&1&\(3{,}007{,}548\)\\
+ \((32,28,10,2)\)&1&1&\(2{,}968{,}466\)\\
+ \bottomrule
+\end{tabular}
+\end{center}
+At \(w=(33,27,9,3)\) the positive and negative contributions to the monomial coefficient cancel exactly. The program checks that the class sizes sum to \(72!\) and that the two input characters are orthonormal with weights \(1/z_\rho\). It checks their dimensions using \(72!/\prod_c h(c)\), where the hook length \(h(c)\) counts box \(c\), the boxes to its right in its row and those below it in its column~\parencite[Ch.~I, \S7, Ex.~4, p.~117]{Mac}.
+
+\paragraph{Checking the entire face.}
+Put \(P(t)=f(1,t,t^3,t^4)\). Each cycle of length \(j\) contributes \((1+t^j)(1+t^{3j})\) to \(p_\rho(1,t,t^3,t^4)\). We evaluate~\eqref{eq:characters} at \(t=2^{145}\). This recovers all coefficients of \(P\) as digits in base \(2^{145}\). Indeed each specialized \(p_\rho\) has nonnegative coefficients summing to \(4^{\ell(\rho)}\le4^{72}\). By Cauchy--Schwarz and character orthogonality, \(\sum_{\rho\vdash72}|\chi^\lambda(\rho)\chi^\mu(\rho)|/z_\rho\le1\). Thus the coefficients of \(P\), nonnegative integers by~\eqref{eq:kostka}, are at most \(4^{72}<2^{145}\).
+
+The first nonzero digit gives \(P(t)\equiv4t^{66}\pmod{t^{67}}\). A monomial \(Y^\gamma\) maps to \(t^a\) with \(a=\gamma_2+3\gamma_3+4\gamma_4\), so its weight is \(-144-2a\). Hence the maximum weight is \(-276\), and the four monomials in the table account for the entire coefficient \(4\).
+
+\startpage
+\noindent\textbf{Reproducing the calculation.}
+The file \texttt{check\_S72.g} in the \texttt{verification} directory implements the character sums in GAP~4.14.0~\parencite{GAP}. It runs on its own or in parallel via \texttt{run-hap.g}. We used the latter with \texttt{ParallelList} from HAP~1.79~\parencite[Tutorial, \S15.1]{HAP} to distribute the cycle types among six GAP processes. The file \texttt{expected.txt} records the positive and negative totals separately for each monomial.
+
+We checked the seven irreducible characters against \texttt{CharValueSymmetric} on all \(300\) classes with largest cycle length at most \(24\) and at most two nontrivial cycles. All \(2{,}100\) values agreed, including those computed directly for the \(19\)-row partition \(\mu\).
+
+% refs
+\printbibliography[heading=bibintoc,title={References}]
+\end{document}

@@ -66,11 +66,22 @@
 {\LARGE\bfseries Newton polytopes\\[3pt]
 for Kronecker products are not saturated \par}
 \vspace{11pt}
-{\large Nicholas Coleman \qquad Dima Pasechnik\par}
+{\large \href{mailto:ncole.gresearch@gmail.com}{%\color{black}
+Nicholas Coleman}\footnote{SelfAdjoint LLC}
+ \qquad \href{mailto:dima@pasechnik.info}{Dmitrii V. Pasechnik}\footnote{Northwestern University, Evanston IL, USA. Support by OpenAI in form of an Academic Researcher ChatGPT licence is gratefully acknowledged.}
+ \par
+ and \href{https://openai.com/index/gpt-6-astra/}{GPT-6 Astra model, OpenAI}}
 \end{center}
 \vspace{3pt}
 \begin{abstract}
-We disprove the conjecture of Monical, Tokcan and Yong on saturation of Newton polytopes of Kronecker products of Schur functions. In degree \(72\) and four variables, two \(3\times3\) permanents give an exposed parallelogram whose integral center is missing. In degree \(n\), one face can have \(\exp(\Theta(\sqrt n))\) holes up to permutation, or \(4^n/n^{O(1)}\) holes in \(n\) labeled variables. We also construct exposed lattice cubes supported only at their vertices. Deciding monomial occurrence is \(\NP\)-complete, and computing a monomial coefficient is \(\shP\)-complete.
+We disprove the conjecture of Monical, Tokcan and Yong on saturation of Newton
+polytopes of Kronecker products of Schur functions. In degree \(72\) and four
+variables, two \(3\times3\) permanents give an exposed parallelogram whose
+integral center is missing. In degree \(n\), one face can have
+\(\exp(\Theta(\sqrt n))\) holes up to permutation, or \(4^n/n^{O(1)}\) holes in
+\(n\) labeled variables. We also construct exposed lattice cubes supported only
+at their vertices. Deciding monomial occurrence is \(\NP\)-complete, and
+computing a monomial coefficient is \(\shP\)-complete.
 \end{abstract}
 
 % intro
@@ -106,7 +117,7 @@ The Schur functions \(s_\nu\), \(\nu\vdash n\), form a basis of the degree-\(n\)
 \end{equation}
 Both determinants are \emph{alternants}. Swapping two variables exchanges two rows and reverses the sign of each determinant. The denominator is the Vandermonde determinant \(\prod_{i<j}(y_i-y_j)\). Each factor divides the numerator, which vanishes when \(y_i=y_j\). Hence the quotient is a symmetric polynomial in \(\Z[Y]\). See~\parencite[Ch.~I, (3.1)--(3.3), pp.~40--41]{Mac} and~\parencite[Thm.~7.15.1, pp.~334--335]{Sta}.
 
-\startpage
+% \startpage
 \noindent\textbf{The internal product.}
 For \(\nu\vdash n\), let \(S^\nu\) be the complex irreducible representation of \(S_n\) indexed by \(\nu\), also called the \emph{Specht module} of shape \(\nu\). The Kronecker coefficient \(g(\lambda,\mu,\nu)\) is the multiplicity of \(S^\nu\) in \(S^\lambda\otimes S^\mu\), with the same permutation acting on both factors. The Kronecker or internal product on \(\Lambda_{\mathbb Q}^n\) is defined by bilinear extension of
 \[
@@ -858,7 +869,15 @@ The first nonzero digit gives \(P(t)\equiv4t^{66}\pmod{t^{67}}\). A monomial \(Y
 
 \startpage
 \noindent\textbf{Reproducing the calculation.}
-The file \texttt{check\_S72.g} in the \texttt{verification} directory implements the character sums in GAP~4.14.0~\parencite{GAP}. It runs on its own or in parallel via \texttt{run-hap.g}. We used the latter with \texttt{ParallelList} from HAP~1.79~\parencite[Tutorial, \S15.1]{HAP} to distribute the cycle types among six GAP processes. The file \texttt{expected.txt} records the positive and negative totals separately for each monomial.
+
+The file \texttt{check\_S72.g} in the \texttt{verification} directory of the
+\href{https://github.com/dimpase/kronsat.git}{GitHub repository}
+implements the character sums in GAP~4.14.0~\parencite{GAP}. It runs on its own
+or in parallel via \texttt{run-hap.g}. We used the latter with
+\texttt{ParallelList} from HAP~1.79~\parencite[Tutorial, \S15.1]{HAP} to
+distribute the cycle types among six GAP processes. The file
+\texttt{expected.txt} records the positive and negative totals separately for
+each monomial.
 
 We checked the seven irreducible characters against \texttt{CharValueSymmetric} on all \(300\) classes with largest cycle length at most \(24\) and at most two nontrivial cycles. All \(2{,}100\) values agreed, including those computed directly for the \(19\)-row partition \(\mu\).
 
